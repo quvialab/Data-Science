@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>큐비아 데이터과학 교재</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Gmarket+Sans:wght@300;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://skulpt.org/js/skulpt.min.js"></script>
+<script src="https://skulpt.org/js/skulpt-stdlib.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --font:'Noto Sans KR',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --title:'Gmarket Sans',sans-serif;
+  --bg:#F7F6F3;--surface:#FFF;--border:#E5E3DC;
+  --text:#1A1917;--sub:#6B6960;
+  --sw:268px;--hh:56px;
+  --code-bg:#1E1E2E;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:15px;line-height:1.75}
+
+.hdr{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--hh);
+  background:#111827;display:flex;align-items:center;padding:0 14px;gap:8px;
+  border-bottom:1px solid rgba(255,255,255,.07)}
+.logo{font-family:var(--title);font-size:15px;font-weight:700;color:#FFF;display:flex;align-items:center;gap:7px}
+.logo-q{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,#00796B,#1565C0);
+  display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#FFF}
+.hsp{flex:1}
+.hbtn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+  color:rgba(255,255,255,.7);font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;
+  transition:.15s;font-family:var(--font)}
+.hbtn:hover{background:rgba(255,255,255,.15);color:#FFF}
+.hbtn.active,.hbtn.ed-btn.active{background:#00796B;color:#FFF;border-color:#00796B}
+.hbtn.ed-btn{background:rgba(0,121,107,.2);border-color:rgba(0,121,107,.4);color:#80CBC4}
+.admin-btn{background:rgba(255,165,0,.15);border-color:rgba(255,165,0,.35);color:#FFD54F}
+.admin-btn.on{background:rgba(255,165,0,.35);color:#FFF}
+#toc-tog{background:rgba(255,255,255,.08);border:none;cursor:pointer;color:#FFF;
+  width:30px;height:30px;border-radius:6px;font-size:16px;display:flex;align-items:center;justify-content:center}
+.prog-w{display:flex;align-items:center;gap:6px}
+.prog-b{width:80px;height:4px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}
+.prog-f{height:100%;background:linear-gradient(90deg,#00796B,#1565C0);border-radius:2px;transition:width .4s}
+.prog-t{font-size:10px;color:rgba(255,255,255,.45);white-space:nowrap}
+
+/* Admin */
+.modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#1E2430;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:28px 32px;width:340px;color:#E6EDF3}
+.modal h3{font-family:var(--title);font-size:18px;margin-bottom:6px;color:#FFD54F}
+.modal p{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:18px}
+.modal input{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:9px 12px;color:#FFF;font-size:14px;font-family:var(--font);outline:none}
+.modal input:focus{border-color:#00796B}
+.modal-btns{display:flex;gap:8px;margin-top:14px}
+.mbtn{flex:1;padding:9px;border-radius:7px;cursor:pointer;font-family:var(--font);font-size:13px;font-weight:600;border:none}
+.mbtn.ok{background:#00796B;color:#FFF}.mbtn.ok:hover{background:#005F56}
+.mbtn.cancel{background:rgba(255,255,255,.08);color:rgba(255,255,255,.6)}
+.modal-err{color:#FF8080;font-size:12px;margin-top:8px;display:none}
+.edit-bar{position:fixed;top:var(--hh);left:0;right:0;z-index:90;background:rgba(255,165,0,.1);
+  border-bottom:1px solid rgba(255,165,0,.3);display:none;align-items:center;padding:5px 16px;gap:10px;font-size:12px;color:#FFD54F}
+.edit-bar.open{display:flex}
+.edit-modal-overlay{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center}
+.edit-modal-overlay.open{display:flex}
+.edit-modal{background:#1E2430;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:22px 26px;width:min(640px,95vw);color:#E6EDF3;max-height:82vh;display:flex;flex-direction:column}
+.edit-modal h3{font-family:var(--title);font-size:15px;margin-bottom:12px;color:#FFD54F}
+.edit-modal textarea{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:10px 12px;color:#FFF;font-size:13px;font-family:var(--font);outline:none;resize:vertical;min-height:240px;line-height:1.7}
+.edit-modal textarea:focus{border-color:#00796B}
+.edit-modal-btns{display:flex;gap:8px;margin-top:10px}
+
+/* Tabs */
+.tab-switcher{display:flex;background:#1F2937;border-bottom:2px solid rgba(255,255,255,.08);flex-shrink:0}
+.main-tab{flex:1;padding:9px 0;font-size:12px;font-weight:600;font-family:var(--font);color:rgba(255,255,255,.45);cursor:pointer;text-align:center;border-bottom:2px solid transparent;transition:.2s;display:flex;align-items:center;justify-content:center;gap:5px}
+.main-tab:hover{color:rgba(255,255,255,.7);background:rgba(255,255,255,.04)}
+.main-tab.active{color:#E6EDF3;border-bottom-color:#80CBC4;background:rgba(0,121,107,.08)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+
+/* Layout */
+.layout{display:flex;margin-top:var(--hh);min-height:calc(100vh - var(--hh))}
+.sidebar{width:var(--sw);min-width:var(--sw);background:var(--surface);border-right:1px solid var(--border);position:sticky;top:var(--hh);height:calc(100vh - var(--hh));overflow-y:auto;flex-shrink:0;transition:.2s}
+.sidebar.collapsed{margin-left:calc(-1 * var(--sw));opacity:0;pointer-events:none}
+.srch-w{padding:8px 10px;border-bottom:1px solid var(--border)}
+#srch{width:100%;padding:6px 10px;font-size:12px;border:1.5px solid var(--border);border-radius:7px;font-family:var(--font);background:var(--bg);outline:none;transition:.15s}
+#srch:focus{border-color:#00796B;background:#FFF}
+.toc{padding:8px 7px}
+.toc-ch{margin-bottom:2px}
+.toc-ch-lnk{display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:6px;text-decoration:none;font-size:11px;font-weight:600;transition:.15s}
+.toc-ch-lnk:hover{background:var(--bg)}
+.toc-probs{padding-left:16px}
+.toc-p{display:block;padding:2px 7px;font-size:11px;color:var(--sub);text-decoration:none;border-radius:5px;transition:.15s;line-height:1.75}
+.toc-p:hover{background:var(--bg);color:var(--text)}
+.toc-p.active{background:#E0F2F1;color:#00796B;font-weight:500}
+.toc-p.done::after{content:'✓';margin-left:4px;color:#16A34A;font-weight:700}
+.sb-tabbar{display:flex;border-bottom:1px solid var(--border)}
+.sb-tab{flex:1;padding:7px;font-size:11px;border:none;cursor:pointer;font-family:var(--font);transition:.15s;background:transparent}
+
+/* Main */
+.main{flex:1;padding:22px 38px;max-width:1160px;overflow-x:hidden}
+
+/* Hero */
+.hero{background:#0F172A;border-radius:14px;padding:22px 34px;margin-bottom:20px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(0,121,107,.25),transparent 70%)}
+.hero-tag{display:inline-block;background:rgba(0,121,107,.2);color:#80CBC4;font-size:10px;font-weight:500;padding:2px 9px;border-radius:12px;margin-bottom:9px}
+.hero h1{font-family:var(--title);font-size:clamp(18px,3vw,28px);font-weight:700;color:#FFF;margin-bottom:5px}
+.hero h1 .acc{background:linear-gradient(135deg,#80CBC4,#90CAF9);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{color:rgba(255,255,255,.4);font-size:12px;margin-bottom:12px}
+.hero-chips{display:flex;gap:6px;flex-wrap:wrap}
+.hero-chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.11);color:rgba(255,255,255,.5);font-size:10px;padding:3px 10px;border-radius:12px}
+
+/* Unit sections */
+.unit-sec{margin-bottom:32px}
+.unit-hdr{display:flex;align-items:stretch;border-radius:9px;overflow:hidden;margin-bottom:14px;border:1px solid rgba(0,0,0,.08)}
+.unit-label{background:#1B5E20;color:#FFF;font-family:var(--title);font-size:13px;font-weight:700;padding:12px 16px;min-width:90px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.unit-title{background:#E3F2FD;color:#1B5E20;font-family:var(--title);font-size:16px;font-weight:700;padding:12px 20px;display:flex;align-items:center;flex:1}
+
+/* Content cards */
+.content-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04);scroll-margin-top:calc(var(--hh)+14px)}
+.card-hdr{padding:11px 16px 9px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card-badge{font-family:var(--mono);font-size:10px;background:#F1F0EC;color:var(--sub);padding:2px 8px;border-radius:11px}
+.card-title{font-family:var(--title);font-size:14px;font-weight:700;flex:1}
+.edit-card-btn{font-size:10px;padding:2px 8px;border-radius:5px;background:rgba(255,165,0,.12);border:1px solid rgba(255,165,0,.3);color:#D97706;cursor:pointer;display:none;font-family:var(--font)}
+.admin-mode .edit-card-btn{display:inline-flex;align-items:center;gap:3px}
+/* 인라인 편집 버튼 */
+.inline-edit-btn{
+  display:none;
+  position:absolute;top:4px;right:4px;z-index:10;
+  background:rgba(255,165,0,.85);border:none;color:#000;
+  font-size:11px;padding:2px 7px;border-radius:4px;cursor:pointer;
+  font-family:var(--font);white-space:nowrap;
+}
+.admin-mode .inline-edit-btn{display:block;}
+/* 직접 편집 오버레이: 각 code-wrap, pre에 호버 시 강조 */
+.admin-mode .code-wrap{outline:1.5px dashed rgba(255,165,0,.0);transition:outline .15s}
+.admin-mode .code-wrap:hover{outline:1.5px dashed rgba(255,165,0,.5)}
+.admin-mode [contenteditable]:focus{background:rgba(255,255,0,.06);border-radius:3px}
+.card-body{padding:14px 16px}
+
+/* Text elements */
+.body-p{font-size:14px;color:var(--text);line-height:1.85;margin-bottom:8px}
+.sec-h4{font-size:13px;font-weight:700;color:#1E40AF;margin:14px 0 6px;padding-bottom:3px;border-bottom:1px solid #DBEAFE}
+.concept-box{background:#E0F2F1;border:1.5px solid #00796B;border-radius:9px;padding:12px 16px;margin:8px 0 12px}
+.concept-box .cb-title{font-size:12px;font-weight:700;color:#00796B;margin-bottom:5px}
+.concept-box pre{font-family:var(--font);font-size:13px;color:#004D40;white-space:pre-wrap;line-height:1.7}
+.highlight-box{background:#F8F7F4;border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:6px 0 10px}
+.highlight-box pre{font-family:var(--font);font-size:13px;color:var(--text);white-space:pre-wrap;line-height:1.7}
+.tip-box{background:#FFF7ED;border:1px solid #FDE68A;border-left:3px solid #F97316;border-radius:9px;padding:11px 15px;margin:7px 0 11px}
+.tip-box pre{font-family:var(--font);font-size:13px;color:#92400E;white-space:pre-wrap;line-height:1.7}
+.warn-box{background:#FFF8F0;border:1px solid #FED7AA;border-left:3px solid #EA580C;border-radius:9px;padding:11px 15px;margin:7px 0 11px}
+.warn-box pre{font-family:var(--font);font-size:13px;color:#9A3412;white-space:pre-wrap;line-height:1.7}
+.result-box{background:#0A0E14;border:1px solid rgba(0,121,107,.3);border-radius:8px;overflow:hidden;margin:4px 0 12px}
+.result-label{font-size:10px;color:rgba(255,255,255,.3);padding:4px 12px;border-bottom:1px solid rgba(255,255,255,.06);font-family:var(--mono)}
+pre.result-code{font-family:var(--mono);font-size:12px;color:#80CBC4;padding:8px 12px;margin:0;white-space:pre-wrap}
+
+/* Quiz */
+.quiz-box{background:#F5F3FF;border:1.5px solid #C4B5FD;border-left:3px solid #7C3AED;border-radius:9px;padding:13px 16px;margin:12px 0}
+.qb-title{font-size:12px;font-weight:700;color:#7C3AED;margin-bottom:6px}
+.qb-content{font-family:var(--font);font-size:13px;color:#4C1D95;white-space:pre-wrap;line-height:1.75}
+.ans-note{font-size:12px;color:var(--sub);margin-top:8px;padding:6px 10px;background:#F8F7F4;border-radius:6px}
+
+/* Practice */
+.practice-box-card{background:#FFF3E0;border:1.5px solid #E65100;border-radius:9px;padding:13px 16px;margin:12px 0}
+.pb-title{font-size:13px;font-weight:700;color:#E65100;margin-bottom:6px}
+.practice-steps{font-family:var(--font);font-size:13px;color:#BF360C;white-space:pre-wrap;line-height:1.75;margin-bottom:6px}
+.practice-box{background:#FFF3E0;border:1.5px solid #E65100;border-radius:9px;padding:12px 16px;margin:8px 0 12px}
+.practice-box .pb-title{font-size:12px;font-weight:700;color:#E65100;margin-bottom:5px}
+.practice-box pre{font-family:var(--font);font-size:13px;color:#BF360C;white-space:pre-wrap;line-height:1.75}
+
+/* Answer toggle */
+.ans-toggle{display:inline-flex;align-items:center;gap:5px;background:var(--surface);border:1.5px solid #6366F1;color:#4F46E5;font-size:11px;font-weight:600;padding:5px 12px;border-radius:7px;cursor:pointer;transition:.15s;font-family:var(--font);margin-top:6px}
+.ans-toggle:hover{background:#EEF2FF}
+.ans-toggle.open{background:#4F46E5;color:#FFF;border-color:#4F46E5}
+.ans-panel{margin-top:10px;animation:sd .2s ease}
+@keyframes sd{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Code blocks */
+.code-wrap{background:var(--code-bg);border-radius:8px;overflow:hidden;margin:4px 0 12px;border:1px solid rgba(255,255,255,.06);position:relative}
+.code-copy-btn{position:absolute;top:6px;right:8px;background:rgba(255,255,255,.08);border:none;color:rgba(255,255,255,.4);font-size:10px;padding:3px 8px;border-radius:4px;cursor:pointer;font-family:var(--mono);transition:.15s;z-index:1}
+.code-copy-btn:hover{background:rgba(255,255,255,.15);color:#FFF}
+.code-send-btn{position:absolute;top:6px;right:68px;background:rgba(0,121,107,.2);border:none;color:#80CBC4;font-size:10px;padding:3px 8px;border-radius:4px;cursor:pointer;font-family:var(--mono);transition:.15s;z-index:1}
+.code-send-btn:hover{background:rgba(0,121,107,.4);color:#FFF}
+pre.code{font-family:var(--mono)!important;font-size:12.5px!important;padding:12px 16px!important;margin:0!important;background:transparent!important;overflow-x:auto;line-height:1.65!important;color:#E6EDF3}
+
+/* Done */
+.done-w{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.done-cb{appearance:none;width:16px;height:16px;border:2px solid var(--border);border-radius:4px;cursor:pointer;position:relative;transition:.15s;flex-shrink:0}
+.done-cb:checked{background:#1B5E20;border-color:#1B5E20}
+.done-cb:checked::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#FFF;font-size:9px;font-weight:700}
+.done-lbl{font-size:11px;color:var(--sub);cursor:pointer;user-select:none}
+
+/* Track (appendix) */
+.track-header{display:flex;align-items:stretch;border-radius:9px;overflow:hidden;margin-bottom:14px;border:1px solid rgba(0,0,0,.08)}
+.track-label{color:#FFF;font-family:var(--title);font-size:13px;font-weight:700;padding:12px 14px;min-width:80px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.4}
+.track-title-box{font-family:var(--title);font-size:15px;font-weight:700;padding:12px 18px;display:flex;align-items:center;flex:1}
+.topic-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden;scroll-margin-top:calc(var(--hh)+14px)}
+.topic-hdr{padding:10px 16px;color:#FFF;display:flex;align-items:center;gap:8px}
+.topic-title{font-family:var(--title);font-size:14px;font-weight:700;flex:1}
+.topic-row{display:flex;border-bottom:1px solid var(--border)}
+.topic-row:last-child{border-bottom:none}
+.topic-row-label{min-width:90px;padding:10px 10px;font-size:11px;font-weight:700;color:#E65100;background:#FFF8F0;display:flex;align-items:center;justify-content:center;text-align:center;border-right:1px solid var(--border);line-height:1.4;flex-shrink:0}
+.topic-row-val{padding:10px 14px;font-size:13px;color:var(--text);line-height:1.7;flex:1}
+.topic-row-val .method-step{display:block;margin-bottom:3px}
+
+/* Editor */
+.ed-panel{position:fixed;right:0;top:var(--hh);bottom:0;width:440px;background:#0D1117;border-left:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);z-index:80;box-shadow:-5px 0 20px rgba(0,0,0,.3)}
+.ed-panel.open{transform:translateX(0)}
+.ed-tabs-bar{display:flex;background:#161B22;border-bottom:1px solid rgba(255,255,255,.08);flex-shrink:0}
+.ed-tab{flex:1;padding:8px 0;font-size:11px;font-family:var(--mono);color:rgba(255,255,255,.4);cursor:pointer;text-align:center;border-bottom:2px solid transparent;transition:.15s}
+.ed-tab:hover{color:rgba(255,255,255,.7)}
+.ed-tab.active{color:#E6EDF3;border-bottom-color:#80CBC4;background:rgba(0,121,107,.08)}
+.ed-tb{display:flex;align-items:center;padding:5px 8px;gap:3px;background:#0D1117;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0;flex-wrap:wrap}
+.e-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.7);font-size:11px;padding:3px 8px;border-radius:5px;cursor:pointer;transition:.15s;font-family:var(--font)}
+.e-btn:hover{background:rgba(255,255,255,.12);color:#FFF}
+.e-btn.run{background:#1A4731;border-color:#2D6A4F;color:#52D68A}
+.snip-bar{display:flex;gap:2px;flex-wrap:wrap;padding:4px 8px;background:#0D1117;border-bottom:1px solid rgba(255,255,255,.05);flex-shrink:0}
+.snip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.4);font-size:10px;font-family:var(--mono);padding:2px 6px;border-radius:4px;cursor:pointer;transition:.15s}
+.snip:hover{background:rgba(255,255,255,.1);color:#FFF}
+.ed-content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.ed-pane{flex:1;display:none;flex-direction:column;overflow:hidden}
+.ed-pane.active{display:flex}
+.ed-lw{display:flex;flex:1;overflow:hidden}
+.ed-ln{padding:13px 7px 13px 8px;font-family:var(--mono);font-size:12px;line-height:1.6;color:rgba(255,255,255,.2);text-align:right;background:#0D1117;border-right:1px solid rgba(255,255,255,.05);min-width:30px;white-space:pre;user-select:none;flex-shrink:0;overflow:hidden}
+#code-ta{flex:1;background:#0D1117;color:#E6EDF3;border:none;outline:none;resize:none;font-family:var(--mono);font-size:13px;line-height:1.6;padding:13px 14px;tab-size:4}
+.out-sec{border-top:1px solid rgba(255,255,255,.08);background:#0A0E14;flex-shrink:0;max-height:180px;display:flex;flex-direction:column}
+.out-hdr{display:flex;align-items:center;justify-content:space-between;padding:4px 12px;font-size:11px;font-family:var(--mono);color:rgba(255,255,255,.3);border-bottom:1px solid rgba(255,255,255,.05);flex-shrink:0}
+.out-st{font-size:10px;padding:2px 6px;border-radius:9px;background:rgba(255,255,255,.06)}
+.out-st.ok{background:rgba(82,214,138,.15);color:#52D68A}
+.out-st.err{background:rgba(255,80,80,.15);color:#FF8080}
+#out-area{font-family:var(--mono);font-size:12px;color:#A8D8A8;padding:7px 12px 9px;overflow-y:auto;flex:1;white-space:pre-wrap}
+#ed-rzh{position:fixed;z-index:81;top:var(--hh);bottom:0;width:5px;cursor:ew-resize;transition:background .2s}
+#ed-rzh:hover{background:rgba(0,121,107,.3)}
+
+#bktop{position:fixed;bottom:18px;right:18px;z-index:200;width:34px;height:34px;border-radius:50%;background:#111827;color:#FFF;border:1px solid rgba(255,255,255,.15);font-size:15px;cursor:pointer;display:none;align-items:center;justify-content:center;transition:.15s;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+#bktop:hover{transform:translateY(-2px)}
+#bktop.vis{display:flex}
+
+.main.fs-xxl{font-size:22px}.main.fs-xl{font-size:19px}.main.fs-lg{font-size:17px}
+.main.fs-sm{font-size:13px}.main.fs-sm2{font-size:12px}.main.fs-xs{font-size:11px}
+@media(max-width:768px){.main{padding:12px 10px}.sidebar{position:fixed;top:var(--hh);left:0;bottom:0;z-index:90;transform:translateX(0);transition:transform .25s}.sidebar.collapsed{transform:translateX(-100%);opacity:1;pointer-events:auto}}
+</style>
+</head>
+<body>
+
+<!-- Admin Password Modal -->
+<div class="modal-overlay" id="admin-modal">
+  <div class="modal">
+    <h3>🔐 관리자 로그인</h3>
+    <p>편집 기능은 관리자만 사용할 수 있어요.</p>
+    <input type="password" id="admin-pw" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')checkAdmin()">
+    <div class="modal-btns">
+      <button class="mbtn cancel" onclick="document.getElementById('admin-modal').classList.remove('open')">취소</button>
+      <button class="mbtn ok" onclick="checkAdmin()">확인</button>
+    </div>
+    <div class="modal-err" id="admin-err">❌ 비밀번호가 틀렸어요.</div>
+  </div>
+</div>
+
+<!-- Inline Edit Modal -->
+<div class="edit-modal-overlay" id="edit-modal">
+  <div class="edit-modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <h3 id="edit-modal-title" style="margin:0">✏️ 내용 편집</h3>
+      <span id="edit-type-badge" style="font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(0,121,107,.3);color:#80CBC4;font-family:var(--mono)">code</span>
+    </div>
+    <div style="font-size:11px;color:rgba(255,255,255,.35);margin-bottom:8px" id="edit-hint">코드를 수정하세요. 수정 후 저장 버튼을 눌러야 반영돼요.</div>
+    <textarea id="edit-modal-ta" style="font-family:var(--mono);font-size:13px"></textarea>
+    <div class="edit-modal-btns">
+      <button class="mbtn cancel" style="flex:0;padding:9px 16px;font-size:12px" onclick="closeEditModal()">취소</button>
+      <button class="mbtn cancel" style="flex:0;padding:9px 16px;font-size:12px;background:rgba(255,80,80,.15);color:#FF8080" onclick="resetEdit()">🗑 저장 내용 초기화</button>
+      <button class="mbtn ok" style="flex:0;padding:9px 20px;font-size:13px" onclick="saveEditModal()">💾 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin edit bar -->
+<div class="edit-bar" id="edit-bar">
+  <span>✏️ 편집 모드 — 코드블록/텍스트 옆 ✏️ 버튼으로 수정</span>
+  <span id="sync-status" style="font-size:11px;color:rgba(255,255,255,.4)">⏳ 동기화 확인 중...</span>
+  <button class="mbtn cancel" style="padding:4px 12px;font-size:11px" onclick="showApiSetup()">⚙️ API 설정</button>
+  <button class="mbtn cancel" style="padding:4px 12px;font-size:11px" onclick="toggleAdmin()">편집 종료</button>
+</div>
+
+<!-- API Key Setup Modal -->
+<div class="modal-overlay" id="api-setup-modal">
+  <div class="modal" style="width:420px">
+    <h3>⚙️ JSONBin API 설정</h3>
+    <p style="line-height:1.7;margin-bottom:14px">
+      <strong style="color:#80CBC4">한 번만 설정하면</strong> 모든 수정 내용이 클라우드에 저장돼요.<br>
+      깃허브에 올린 사이트에서 누구나 같은 내용을 볼 수 있어요.
+    </p>
+    <div style="background:rgba(0,0,0,.3);border-radius:8px;padding:12px 14px;margin-bottom:14px;font-size:12px;line-height:1.9;color:rgba(255,255,255,.65)">
+      ① <a href="https://jsonbin.io" target="_blank" style="color:#80CBC4">jsonbin.io</a> 무료 가입<br>
+      ② 로그인 → API Keys 메뉴 → <strong style="color:#FFF">Secret Key 복사</strong><br>
+      ③ 아래에 붙여넣기 → 저장
+    </div>
+    <label style="font-size:11px;color:rgba(255,255,255,.4);margin-bottom:4px;display:block">Secret Key (X-Master-Key)</label>
+    <input type="password" id="api-key-input" placeholder="$2a$10$..." style="margin-bottom:10px">
+    <div id="api-bin-info" style="font-size:11px;color:rgba(255,255,255,.35);margin-bottom:12px"></div>
+    <div class="modal-btns">
+      <button class="mbtn cancel" onclick="document.getElementById('api-setup-modal').classList.remove('open')">취소</button>
+      <button class="mbtn ok" onclick="saveApiKey()">저장</button>
+    </div>
+    <div class="modal-err" id="api-err"></div>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="hdr">
+  <button id="toc-tog" onclick="toggleSidebar()">☰</button>
+  <div class="logo"><span class="logo-q">Q</span>큐비아 데이터과학</div>
+  <div class="hsp"></div>
+  <div class="prog-w">
+    <div class="prog-b"><div class="prog-f" id="prog-f" style="width:0%"></div></div>
+    <span class="prog-t" id="prog-t">0 / 13 완료</span>
+  </div>
+  <button class="hbtn ed-btn" id="ed-btn" onclick="toggleEd()">⌨ 코드 패드</button>
+  <button class="hbtn admin-btn" id="admin-btn" onclick="toggleAdmin()">🔐 편집</button>
+  <button class="hbtn" onclick="changeFontSize(-1)">A−</button>
+  <span id="fnt-lv" style="color:rgba(255,255,255,.4);font-size:11px;min-width:16px;text-align:center">0</span>
+  <button class="hbtn" onclick="changeFontSize(1)">A+</button>
+</header>
+
+<!-- Editor Panel -->
+<div id="ed-rzh"></div>
+<div class="ed-panel" id="ed-panel">
+  <div class="ed-tabs-bar">
+    <div class="ed-tab active" id="etab-py" onclick="switchEdTab('py')">🐍 Python</div>
+    <div class="ed-tab" id="etab-pd" onclick="switchEdTab('pd')">🐼 pandas</div>
+    <div class="ed-tab" id="etab-nb" onclick="switchEdTab('nb')">📓 노트북</div>
+  </div>
+  <div class="ed-tb">
+    <button class="e-btn run" onclick="runCode()">▶ 실행</button>
+    <button class="e-btn" onclick="copyCode()">📋 복사</button>
+    <button class="e-btn" onclick="clearCode()">✕ 지우기</button>
+    <button class="e-btn" onclick="downloadCode()">⬇ .py</button>
+  </div>
+  <div class="snip-bar">
+    <span style="font-size:10px;color:rgba(255,255,255,.2);padding-right:2px">스니펫:</span>
+    <span class="snip" onclick="insertSnip('plt_line')">꺾은선</span>
+    <span class="snip" onclick="insertSnip('plt_bar')">막대</span>
+    <span class="snip" onclick="insertSnip('plt_pie')">파이</span>
+    <span class="snip" onclick="insertSnip('plt_hist')">히스토그램</span>
+    <span class="snip" onclick="insertSnip('csv_read')">CSV읽기</span>
+    <span class="snip" onclick="insertSnip('pd_read')">pd.read_csv</span>
+    <span class="snip" onclick="insertSnip('groupby')">groupby</span>
+    <span class="snip" onclick="insertSnip('filter')">필터링</span>
+  </div>
+  <div class="ed-content">
+    <div class="ed-pane active" id="epane-py">
+      <div class="ed-lw">
+        <div class="ed-ln" id="ed-ln">1</div>
+        <textarea id="code-ta" spellcheck="false"
+          placeholder="# 파이썬 코드를 입력하세요&#10;# Shift+Enter 로 실행"
+          oninput="updateLn()" onkeydown="handleKey(event)" onscroll="syncLn()"></textarea>
+      </div>
+      <div class="out-sec">
+        <div class="out-hdr"><span>출력 결과</span><span class="out-st" id="out-st">준비</span></div>
+        <div id="out-area">코드를 실행하면 결과가 여기 나타납니다.</div>
+      </div>
+    </div>
+    <div class="ed-pane" id="epane-pd">
+      <div style="padding:10px 12px;flex:1;overflow-y:auto">
+        <div style="font-size:11px;color:rgba(255,255,255,.3);margin-bottom:10px;font-family:var(--mono)">pandas 레퍼런스 — 클릭하면 코드패드로 전송</div>
+        <div id="pd-ref-list"></div>
+      </div>
+    </div>
+    <div class="ed-pane" id="epane-nb">
+      <div style="padding:10px;flex:1;overflow-y:auto">
+        <div id="nb-cells"></div>
+        <button class="e-btn" onclick="addCell()" style="width:100%;justify-content:center;margin-top:4px">+ 셀 추가</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="srch-w">
+      <input type="text" id="srch" placeholder="🔍 검색 (Ctrl+K)" oninput="doSearch(this.value)" autocomplete="off">
+    </div>
+    <div class="sb-tabbar">
+      <button class="sb-tab" id="sb-t1" onclick="switchTab('t1')" style="background:#E0F2F1;color:#00796B;border-bottom:2px solid #00796B;font-weight:600">📚 교재</button>
+      <button class="sb-tab" id="sb-t2" onclick="switchTab('t2')" style="color:var(--sub)">🎯 진로 부록</button>
+    </div>
+    <nav class="toc" id="toc-t1">
+      <div class="toc-ch">
+        <a class="toc-ch-lnk" href="#sec-part1" style="color:#1B5E20">📗 PART 1 — 데이터 시각화</a>
+        <div class="toc-probs">
+          <a class="toc-p" href="#u01">1장. 데이터 과학 준비운동</a>
+          <a class="toc-p" href="#u02">2장. 데이터 시각화 (Matplotlib)</a>
+          <a class="toc-p" href="#u02b">실습 — 피자 vs 치킨</a>
+        </div>
+      </div>
+      <div class="toc-ch">
+        <a class="toc-ch-lnk" href="#sec-part2" style="color:#1565C0">📘 PART 2 — CSV & 공공데이터</a>
+        <div class="toc-probs">
+          <a class="toc-p" href="#u03">3장. CSV 데이터 읽기와 분석</a>
+          <a class="toc-p" href="#u03b">히스토그램 — 데이터 분포</a>
+          <a class="toc-p" href="#u04">4장. 인구 공공데이터 시각화</a>
+          <a class="toc-p" href="#u04b">대중교통 데이터 분석</a>
+          <a class="toc-p" href="#u05">5장. NumPy 라이브러리</a>
+        </div>
+      </div>
+      <div class="toc-ch">
+        <a class="toc-ch-lnk" href="#sec-part3" style="color:#00796B">📙 PART 3 — Pandas 심화</a>
+        <div class="toc-probs">
+          <a class="toc-p" href="#u06">6장. Pandas 소개</a>
+          <a class="toc-p" href="#u07">UNIT 07~08. 데이터 추출 + 실습 8</a>
+          <a class="toc-p" href="#u09">UNIT 09. groupby() + 실습 9</a>
+          <a class="toc-p" href="#u10">UNIT 10. 조건 필터링 + 실습 10</a>
+          <a class="toc-p" href="#u11">UNIT 11. 새 공공데이터 + 실습 11·12</a>
+        </div>
+      </div>
+    </nav>
+    <nav class="toc" id="toc-t2" style="display:none">
+      <div class="toc-ch">
+        <a class="toc-ch-lnk" href="#track1" style="color:#00796B">🏥 보건·의료·생명공학</a>
+        <div class="toc-probs">
+          <a class="toc-p" href="#tp1-1">주제 1 — 건강 취약 자치구</a>
+          <a class="toc-p" href="#tp1-2">주제 2 — 열사병 취약 지역</a>
+          <a class="toc-p" href="#tp1-3">주제 3 — 미세먼지 계절 패턴</a>
+          <a class="toc-p" href="#tp1-4">주제 4 — 인구 피라미드</a>
+          <a class="toc-p" href="#tp1-5">주제 5 — 이중 위험일</a>
+        </div>
+      </div>
+      <div class="toc-ch">
+        <a class="toc-ch-lnk" href="#track2" style="color:#1565C0">🌿 환경·에너지·도시공학</a>
+        <div class="toc-probs">
+          <a class="toc-p" href="#tp2-1">주제 1 — 기온 상승 트렌드</a>
+          <a class="toc-p" href="#tp2-2">주제 2 — 카페 밀도 상관관계</a>
+          <a class="toc-p" href="#tp2-3">주제 3 — 기온×업종 트렌드</a>
+          <a class="toc-p" href="#tp2-4">주제 4 — 야외 최적의 날</a>
+          <a class="toc-p" href="#tp2-5">주제 5 — 대기오염 취약 구역</a>
+        </div>
+      </div>
+      <div class="toc-ch">
+        <a class="toc-ch-lnk" href="#track3" style="color:#E65100">📈 경제·경영·소비자학</a>
+        <div class="toc-probs">
+          <a class="toc-p" href="#tp3-1">주제 1 — 상권 다양성 점수</a>
+          <a class="toc-p" href="#tp3-2">주제 2 — 치킨집 1000명당</a>
+          <a class="toc-p" href="#tp3-3">주제 3 — 역세권 상권 분석</a>
+          <a class="toc-p" href="#tp3-4">주제 4 — 업종 쏠림 경고</a>
+          <a class="toc-p" href="#tp3-5">주제 5 — 신도시·구도심 패턴</a>
+        </div>
+      </div>
+      <div class="toc-ch">
+        <a class="toc-ch-lnk" href="#track4" style="color:#7C3AED">⚖️ 사회·행정·교육</a>
+        <div class="toc-probs">
+          <a class="toc-p" href="#tp4-1">주제 1 — 학령인구 감소</a>
+          <a class="toc-p" href="#tp4-2">주제 2 — 1인 가구 인프라</a>
+          <a class="toc-p" href="#tp4-3">주제 3 — 교통 약자 노선</a>
+          <a class="toc-p" href="#tp4-4">주제 4 — 교육 격차 시각화</a>
+          <a class="toc-p" href="#tp4-5">주제 5 — 등하교 혼잡 분석</a>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main" id="main">
+    <div class="tab-switcher">
+      <div class="main-tab active" id="mt1" onclick="switchTab('t1')">📚 데이터과학 교재 (1~6장 전체)</div>
+      <div class="main-tab" id="mt2" onclick="switchTab('t2')">🎯 계열별 진로 연계 탐구 주제</div>
+    </div>
+
+    <!-- TAB 1: 교재 -->
+    <div class="tab-pane active" id="pane-t1">
+    <div class="hero" style="margin-top:14px">
+      <div class="hero-tag">QUVIA-LAB · 큐비아 탐구학원</div>
+      <h1>데이터 과학 <span class="acc">with Python</span></h1>
+      <p class="hero-sub">초등·중등 데이터 분석 완전 정복 — 교재 내용과 1:1 일치 | Quiz·실습 정답 코드 포함</p>
+      <div class="hero-chips">
+        <span class="hero-chip">📊 1~6장 전체 수록</span>
+        <span class="hero-chip">Quiz 1·2·3 정답</span>
+        <span class="hero-chip">실습 1~12 정답 코드</span>
+        <span class="hero-chip">⌨ 코드 패드 실습</span>
+        <span class="hero-chip">🔐 관리자 편집 기능</span>
+      </div>
+    </div>
+
+    <section class="unit-sec" id="sec-part1">
+      <div class="unit-hdr"><div class="unit-label">PART 01</div><div class="unit-title">파이썬으로 분석하는 공공데이터 — 데이터 시각화</div></div>
+      <div class="content-card" id="u01">
+<div class="card-hdr">
+<span class="card-badge">1장</span>
+<span class="card-title">데이터 과학 준비운동</span>
+<button class="edit-card-btn" onclick="openEditModal('u01-body','데이터 과학 준비운동')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u01-body">
+<div class="sec-h4">1. 데이터란 무엇일까요?</div><p class="body-p">데이터는 우리가 관찰하거나 조사, 실험하는 등 여러 활동을 하며 얻은 자료를 의미해요.</p><p class="body-p">다음은 모두 데이터의 예시입니다:</p><div class="highlight-box"><pre>• 여러분의 이름, 나이, 주민등록번호 등의 개인 정보
+• 학교의 학년별 학생 수
+• 사람들에게 의견을 물어보고 얻은 설문조사 결과
+• SNS에 올리는 글, 사진, 영상 — 일상 속의 정보들은 모두 데이터예요!</pre></div><div class="concept-box">
+<div class="cb-title">💡 핵심</div>
+<pre>일상 속에서 측정하거나 기록할 수 있는 모든 것이 데이터가 될 수 있어요!</pre>
+</div><div class="sec-h4">2. 빅데이터 (Big Data)의 5V 특징</div><div style="overflow-x:auto;margin:8px 0 12px">
+<table style="width:100%;border-collapse:collapse;font-size:13px">
+<tr style="background:#1B5E20;color:#FFF">
+<th style="padding:7px 12px">특징</th><th style="padding:7px 12px">영문</th><th style="padding:7px 12px">설명</th>
+</tr>
+<tr style="background:#F1F8F1">
+<td style="padding:7px 12px;border-bottom:1px solid #ddd">양</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">Volume</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">빅데이터의 크기는 상상을 초월할 정도로 커요.</td>
+</tr>
+<tr>
+<td style="padding:7px 12px;border-bottom:1px solid #ddd">속도</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">Velocity</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">많은 양의 데이터가 생성되고 전달되는 속도가 매우 빨라요.</td>
+</tr>
+<tr style="background:#F1F8F1">
+<td style="padding:7px 12px;border-bottom:1px solid #ddd">다양성</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">Variety</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">정형 데이터(숫자/표)부터 비정형 데이터(영상/음성)까지 다양해요.</td>
+</tr>
+<tr>
+<td style="padding:7px 12px;border-bottom:1px solid #ddd">정확성</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">Veracity</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">데이터의 신뢰성과 정확성이 중요해요.</td>
+</tr>
+<tr style="background:#F1F8F1">
+<td style="padding:7px 12px">가치</td><td style="padding:7px 12px">Value</td><td style="padding:7px 12px">데이터에서 유용한 가치를 추출하는 것이 핵심이에요.</td>
+</tr>
+</table>
+</div><div class="sec-h4">3. 데이터 과학이란?</div><p class="body-p">데이터 과학이란 데이터로부터 가치를 발견하는 학문이에요. 과학적 방법으로 수집한 데이터를 분석하고, 규칙을 발견하여 의미 있는 결과를 얻어 효과적으로 활용하고 전달하는 과정을 거쳐요.</p><div class="sec-h4">4. 데이터 과학의 6단계 — 인수다시분해</div><div style="overflow-x:auto;margin:8px 0 12px">
+<table style="width:100%;border-collapse:collapse;font-size:13px">
+<tr style="background:#1B5E20;color:#FFF">
+<th style="padding:7px 12px">단계</th><th style="padding:7px 12px">이름</th><th style="padding:7px 12px">설명</th>
+</tr>
+<tr style="background:#F1F8F1"><td style="padding:7px 12px;border-bottom:1px solid #ddd;font-weight:700;color:#1B5E20">인</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">문제 인식</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">어떤 문제를 해결하고 싶은지, 어떤 데이터가 필요하고 어떤 방법으로 분석할지 방향을 세워요.</td></tr>
+<tr><td style="padding:7px 12px;border-bottom:1px solid #ddd;font-weight:700;color:#1B5E20">수</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">데이터 수집</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">목적에 알맞은 데이터를 수집해요. 정확성과 저작권을 꼭 확인해요.</td></tr>
+<tr style="background:#F1F8F1"><td style="padding:7px 12px;border-bottom:1px solid #ddd;font-weight:700;color:#1B5E20">다</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">데이터 다듬기</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">불필요한 데이터를 삭제하고 필요한 데이터만 남겨요.</td></tr>
+<tr><td style="padding:7px 12px;border-bottom:1px solid #ddd;font-weight:700;color:#1B5E20">시</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">데이터 시각화</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">그래프나 차트로 데이터를 한눈에 볼 수 있게 표현해요.</td></tr>
+<tr style="background:#F1F8F1"><td style="padding:7px 12px;border-bottom:1px solid #ddd;font-weight:700;color:#1B5E20">분</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">데이터 분석</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">시각화한 데이터에서 패턴·규칙을 발견해요.</td></tr>
+<tr><td style="padding:7px 12px;font-weight:700;color:#1B5E20">해</td><td style="padding:7px 12px">문제 해결</td><td style="padding:7px 12px">분석 결과를 바탕으로 결론을 도출하고 문제를 해결해요.</td></tr>
+</table>
+</div><div class="sec-h4">5. 데이터 과학자</div><p class="body-p">데이터 과학자는 수많은 데이터를 모으고, 분석하기 편리하도록 다듬고, 결과 및 가치를 다른 사람에게 효과적으로 전달하는 역할을 해요. 데이터 속에서 숨겨진 보물을 찾아 문제를 해결하는 &#x27;디지털 탐정&#x27;과 같아요.</p><div class="concept-box">
+<div class="cb-title">진로 예시</div>
+<pre>데이터 과학자는 금융·의료·교육·유통·스포츠 등 거의 모든 분야에서 활약해요. AI 시대에 가장 주목받는 직업 중 하나랍니다!</pre>
+</div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u01" data-id="u01" onchange="toggleDone('u01',this.checked)">
+<label class="done-lbl" for="done_u01">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+<div class="content-card" id="u02">
+<div class="card-hdr">
+<span class="card-badge">2장</span>
+<span class="card-title">데이터 시각화 — Matplotlib</span>
+<button class="edit-card-btn" onclick="openEditModal('u02-body','데이터 시각화 — Matplotlib')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u02-body">
+<div class="sec-h4">1. 데이터 시각화란?</div><p class="body-p">데이터를 그래프나 차트처럼 시각적으로 표현하는 것이에요. &#x27;2023년에 사람들이 짜장면과 짬뽕을 검색한 수치 데이터&#x27;를 그래프로 나타내는 과정이 바로 데이터 시각화예요.</p><div class="highlight-box"><pre>데이터 시각화의 장점
+① 한눈에 많은 데이터를 볼 수 있어요.
+② 누구나 쉽게 이해할 수 있어요.
+③ 데이터의 규칙을 발견하기 쉬워요.
+④ 데이터를 통해 예측해볼 수 있어요.</pre></div><div class="sec-h4">2. Matplotlib 라이브러리</div><p class="body-p">파이썬으로 데이터를 시각화할 때 &#x27;Matplotlib&#x27;이라는 라이브러리를 가장 많이 활용해요. matplotlib 라이브러리 안에는 다양한 모듈들이 있는데, 그래프를 그리기 위해서 그 중 &#x27;pyplot&#x27;이라는 모듈을 불러와야 해요.</p><div class="code-wrap" id="cb140000671490608">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+
+# matplotlib.pyplot 대신 plt만 적어주어도 돼요.
+# 그래프의 구성요소는 가로(X축), 세로(Y축), 제목</pre>
+</div><div class="sec-h4">3. 기본 그래프: plot() 함수</div><p class="body-p">plot() 함수는 기본적인 형태의 그래프를 그리는 방법으로 선 그래프를 그릴 수 있어요.</p><div class="code-wrap" id="cb140000671194672">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+
+# 리스트가 한 개: y축 값만 입력
+plt.plot([60, 40, 70, 100])
+plt.show()
+
+# 리스트가 두 개: x축 값, y축 값 모두 입력
+plt.plot([3, 6, 9, 12], [60, 40, 70, 100])
+plt.show()</pre>
+</div><div class="concept-box">
+<div class="cb-title">▶ 개념 정리: plot() 함수</div>
+<pre>1. import matplotlib.pyplot as plt    : 라이브러리를 불러와요.
+2. plt.plot([x축 데이터], [y축 데이터]) : 데이터를 입력해요.
+3. plt.show() : 그래프를 보여줘요.</pre>
+</div><div class="sec-h4">4. 그래프 응용하기</div><p class="body-p">1) 제목 추가하기</p><div class="code-wrap" id="cb140000671140624">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">plt.title(&#x27;새싹이의 수학 점수&#x27;)  # 제목 추가
+
+# 한글 깨짐 오류 해결
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)   # Windows: 맑은 고딕
+plt.rc(&#x27;font&#x27;, family=&#x27;AppleGothic&#x27;)     # Mac OS</pre>
+</div><div class="warn-box"><pre>⚠️ 주의: 한글로 제목을 입력하려면 반드시 한글 폰트 설정을 먼저 해야 해요. 설정하지 않으면 글자가 □□□로 깨져서 나와요!</pre></div><p class="body-p">2) 선 여러 개 그리기</p><p class="body-p">&#x27;새싹이와 나의 수학 점수&#x27;를 한 그래프에서 비교해볼 수 있어요. plt.plot() 함수를 두 번 써서 두 개의 선을 그릴 수 있어요.</p><div class="code-wrap" id="cb791305392">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+x = [&#x27;3월&#x27;, &#x27;6월&#x27;, &#x27;9월&#x27;, &#x27;12월&#x27;]
+y1 = [60, 40, 70, 100]   # 새싹이
+y2 = [100, 90, 95, 100]  # 나
+
+plt.plot(x, y1, label=&#x27;새싹이&#x27;)
+plt.plot(x, y2, label=&#x27;나&#x27;)
+plt.legend()   # 범례 표시
+plt.title(&#x27;수학 점수 비교&#x27;)
+plt.show()</pre>
+</div><p class="body-p">3) 범례(legend) 넣기</p><p class="body-p">두 개 이상의 선이 있을 때, 선의 종류를 표시하기 위한 &#x27;이름표&#x27;가 필요해요. 이 이름표 역할을 하는 것이 바로 &#x27;범례(legend)&#x27;예요.</p><div class="highlight-box"><pre>• plt.plot()에서 데이터 뒤에 label=&#x27;이름&#x27;을 추가해 각각의 선에 이름을 붙여줘요.
+• plt.legend()를 추가해야 화면에 범례가 나타나요. label만 붙여도 범례가 자동으로 뜨지 않아요!</pre></div><div class="quiz-box">
+<div class="qb-title">✏️ Quiz 1</div>
+<pre class="qb-content">새싹이의 월별 수학 점수를 나타내는 선 그래프를 그려보세요.
+월:          3    6    9    12
+수학 점수:  60   40   70   100
+
+힌트: plt.plot([3, 6, 9, 12], [60, 40, 70, 100])
+
+나의 답:</pre>
+<button class="ans-toggle" onclick="toggleAns('quizQuiz1')" id="btn_quizQuiz1">
+💡 정답 보기 ▼
+</button>
+<div class="ans-panel" id="ans_quizQuiz1" style="display:none">
+<div class="code-wrap" id="cb791306016">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+plt.plot([3, 6, 9, 12], [60, 40, 70, 100], marker=&#x27;o&#x27;, color=&#x27;blue&#x27;)
+plt.title(&#x27;새싹이의 수학 점수&#x27;)
+plt.xlabel(&#x27;월&#x27;)
+plt.ylabel(&#x27;점수&#x27;)
+plt.show()</pre>
+</div>
+
+</div>
+</div><div class="sec-h4">5. 그래프 속성 설정하기</div><p class="body-p">1) 색상 (color)</p><div class="code-wrap" id="cb140000671777312">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code"># r=red, y=yellow, b=blue, g=green, k=black, w=white
+plt.plot(x, y, color=&#x27;r&#x27;)         # 빨간색
+plt.plot(x, y, color=&#x27;blue&#x27;)      # 파란색
+plt.plot(x, y, color=&#x27;#FF5733&#x27;)   # HEX 색상 코드도 사용 가능!</pre>
+</div><p class="body-p">2) 선 모양 (linestyle)</p><div class="code-wrap" id="cb140000667420672">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">plt.plot(x, y, ls=&#x27;-&#x27;)    # 실선 (기본값)
+plt.plot(x, y, ls=&#x27;--&#x27;)   # 점선
+plt.plot(x, y, ls=&#x27;-.&#x27;)   # 점선+실선 혼합
+plt.plot(x, y, ls=&#x27;:&#x27;)    # 점선</pre>
+</div><p class="body-p">3) 마커 (marker)</p><p class="body-p">plot() 함수로 점의 형태로 그래프를 그릴 수도 있어요. 이 점을 &#x27;마커(marker)&#x27;라고 불러요.</p><div class="code-wrap" id="cb140000667421072">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">plt.plot(x, y, marker=&#x27;o&#x27;)   # 원 모양
+plt.plot(x, y, marker=&#x27;s&#x27;)   # 사각형
+plt.plot(x, y, marker=&#x27;^&#x27;)   # 삼각형
+plt.plot(x, y, marker=&#x27;*&#x27;)   # 별 모양</pre>
+</div><div class="sec-h4">6. 막대그래프: bar() 함수</div><p class="body-p">&#x27;우리 반 친구들이 가장 많이 사용하는 어플&#x27;처럼 항목별 비교를 할 때 막대그래프가 적합해요. 막대그래프는 plt.plot()에서 plot을 bar로 바꿔 주기만 하면 돼요!</p><div class="code-wrap" id="cb791419280">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+apps = [&#x27;유튜브&#x27;, &#x27;인스타&#x27;, &#x27;틱톡&#x27;, &#x27;카카오톡&#x27;]
+counts = [15, 12, 8, 10]
+
+plt.bar(apps, counts, color=[&#x27;red&#x27;, &#x27;pink&#x27;, &#x27;black&#x27;, &#x27;yellow&#x27;])
+plt.title(&#x27;우리 반 친구들이 가장 많이 사용하는 앱&#x27;)
+plt.show()</pre>
+</div><div class="tip-box"><pre>📊 x축 값이 숫자인 경우: bar() 함수에서 x축 리스트에 있는 숫자의 위치에만 막대가 그려져요.
+예: x=[1,3,4,8]이면 1, 3, 4, 8 위치에만 막대가 표시되고 나머지는 빈 공간이 돼요.</pre></div><div class="quiz-box">
+<div class="qb-title">✏️ Quiz 2</div>
+<pre class="qb-content">아래 코드를 보고, 출력될 그래프를 예상하여 그려보세요.
+import matplotlib.pyplot as plt
+x = [1, 3, 2, 8]
+y = [9, 7, 5, 2]
+plt.bar(x, y)
+plt.show()
+
+나의 답: (예상되는 그래프를 그려보세요)</pre>
+<button class="ans-toggle" onclick="toggleAns('quizQuiz2')" id="btn_quizQuiz2">
+💡 정답 보기 ▼
+</button>
+<div class="ans-panel" id="ans_quizQuiz2" style="display:none">
+<div class="code-wrap" id="cb791158992">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code"># Quiz 2 정답 설명
+# x축: 1, 2, 3, 8 위치에 막대가 생겨요.
+# x값이 순서대로 정렬되지 않아도 그 위치에 막대가 그려져요.
+# y값: 위치 1→9, 위치 3→7, 위치 2→5, 위치 8→2
+
+import matplotlib.pyplot as plt
+x = [1, 3, 2, 8]
+y = [9, 7, 5, 2]
+plt.bar(x, y)
+plt.show()
+# x=1에 높이 9, x=3에 높이 7, x=2에 높이 5, x=8에 높이 2의 막대가 그려져요.</pre>
+</div>
+<div class='ans-note'>x축 숫자 순서가 아닌 위치에 막대가 생기는 것을 확인해요!</div>
+</div>
+</div><div class="quiz-box">
+<div class="qb-title">✏️ Quiz 3</div>
+<pre class="qb-content">새싹이는 2013년도에는 3살이었고, 2023년에는 13살이에요.
+x축에 2013년과 2023년만 나타내려면 어떻게 코드를 수정해야 할까요?
+
+나의 답:</pre>
+<button class="ans-toggle" onclick="toggleAns('quizQuiz3')" id="btn_quizQuiz3">
+💡 정답 보기 ▼
+</button>
+<div class="ans-panel" id="ans_quizQuiz3" style="display:none">
+<div class="code-wrap" id="cb791419952">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+# x축에 2013년과 2023년만 표시
+x = [2013, 2023]
+y = [3, 13]   # 나이
+
+plt.bar(x, y, color=&#x27;steelblue&#x27;, width=3)  # width로 막대 너비 조절
+plt.xticks([2013, 2023])   # x축 눈금 2013, 2023만 표시
+plt.title(&#x27;새싹이의 나이&#x27;)
+plt.xlabel(&#x27;연도&#x27;)
+plt.ylabel(&#x27;나이&#x27;)
+plt.show()</pre>
+</div>
+<div class='ans-note'>plt.xticks([2013, 2023])으로 x축에 표시할 눈금을 직접 지정할 수 있어요!</div>
+</div>
+</div><div class="sec-h4">7. 원그래프: pie() 함수</div><p class="body-p">전체 데이터 중 특정 데이터의 비율을 알고 싶을 때 비율그래프를 사용해요. 원그래프는 다른 말로 &#x27;파이 차트(pie chart)&#x27;라고 해요.</p><div class="code-wrap" id="cb791110480">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+labels = [&#x27;국어&#x27;, &#x27;영어&#x27;, &#x27;수학&#x27;, &#x27;과학&#x27;, &#x27;사회&#x27;]
+sizes = [25, 20, 30, 15, 10]
+
+plt.pie(sizes,              # 데이터
+        labels=labels,      # 각 조각의 이름
+        autopct=&#x27;%1.1f%%&#x27;,  # 비율 표시 형식
+        startangle=90)      # 시작 각도
+plt.title(&#x27;과목별 공부 시간 비율&#x27;)
+plt.show()</pre>
+</div><div class="sec-h4">8. 상자그림: boxplot()</div><p class="body-p">상자그림은 여러 데이터 그룹을 비교하거나 데이터들이 어떻게 퍼져 있는지(분포)를 확인하기 좋은 그래프예요.</p><div class="highlight-box"><pre>• 중앙값: 데이터 중 가운데에 위치한 값이에요. 박스 안의 주황색 선이 바로 중앙값을 의미해요.
+• 박스의 위쪽은 상위 25%의 값(3사분위수), 아래쪽은 하위 25%의 값(1사분위수)이에요.
+• 수염은 박스 양 끝에 연결된 선이에요. 위쪽 수염 끝은 최댓값, 아래쪽 수염 끝은 최솟값이에요.
+• 이상치는 극단적인 데이터로 수염을 벗어난 점으로 나타나요.</pre></div><div class="code-wrap" id="cb791181280">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+
+scores_a = [75, 80, 85, 90, 95, 100, 78]
+scores_b = [60, 65, 70, 75, 80, 55, 98]
+
+plt.boxplot([scores_a, scores_b], labels=[&#x27;A반&#x27;, &#x27;B반&#x27;])
+plt.title(&#x27;두 반의 성적 분포 비교&#x27;)
+plt.show()</pre>
+</div><div class="sec-h4">9. 산점도: scatter()</div><p class="body-p">산점도는 데이터를 점으로 나타낸 그래프예요. 두 데이터 간의 관계를 파악하거나 데이터가 어떻게 퍼져 있는지(분포)를 확인할 때 사용해요.</p><div class="code-wrap" id="cb791156272">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+
+# 키와 몸무게의 관계 산점도
+height = [160, 165, 170, 175, 180]
+weight = [55, 60, 65, 70, 75]
+
+plt.scatter(height, weight, color=&#x27;blue&#x27;, marker=&#x27;o&#x27;)
+plt.title(&#x27;키와 몸무게의 관계&#x27;)
+plt.xlabel(&#x27;키 (cm)&#x27;)
+plt.ylabel(&#x27;몸무게 (kg)&#x27;)
+plt.show()</pre>
+</div><div class="concept-box">
+<div class="cb-title">📈 상관관계</div>
+<pre>산점도에서 점들이 오른쪽 위로 향할수록 &#x27;양의 상관관계&#x27; (함께 증가), 오른쪽 아래로 향할수록 &#x27;음의 상관관계&#x27; (하나가 증가하면 다른 것이 감소)예요!</pre>
+</div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u02" data-id="u02" onchange="toggleDone('u02',this.checked)">
+<label class="done-lbl" for="done_u02">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+<div class="content-card" id="u02b">
+<div class="card-hdr">
+<span class="card-badge">실습</span>
+<span class="card-title">시각화 실습 — 피자 vs 치킨, 사람들의 선택은?</span>
+<button class="edit-card-btn" onclick="openEditModal('u02b-body','시각화 실습 — 피자 vs 치킨, 사람들의 선택은?')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u02b-body">
+<p class="body-p">이번 장에서는 &#x27;인수다시분해 단계&#x27;에 따라 데이터를 분석해요.</p><div class="highlight-box"><pre>배울 내용:
+• &#x27;인수다시분해 단계&#x27;에 따라 데이터를 분석할 수 있어요.
+• 필요한 데이터와 필요하지 않은 데이터를 분류하고, 데이터를 다듬을 수 있어요.
+• matplotlib을 이용하여 선 그래프를 그리고 해석할 수 있어요.</pre></div><div class="sec-h4">문제 인식</div><p class="body-p">야식으로 피자와 치킨 중 어떤 것을 사람들이 더 많이 찾는지 데이터로 확인해봐요!</p><div class="sec-h4">데이터 수집 - food.csv 파일 구조</div><div class="highlight-box"><pre>A          B     C     D
+날짜        피자   치킨   족발
+2023-01-01  64    90    13
+2023-01-08  60    88    14
+2023-01-15  62    78    11
+...</pre></div><div class="tip-box"><pre>📄 CSV 파일이란?
+&#x27;.csv 파일&#x27;은 데이터를 쉼표(,)를 이용해 구분하여 파일에 저장하는 형식이에요.
+텍스트 기반이며 메모장에서 열 수 있고, 엑셀에서도 열 수 있어요.
+데이터 과학에서 가장 많이 사용하는 데이터 형식이에요.</pre></div><div class="sec-h4">데이터 다듬기</div><div class="highlight-box"><pre>필요한 데이터   →  날짜, 피자, 치킨
+필요하지 않은 데이터  →  족발 (분석 목적에 필요 없음)</pre></div><div class="sec-h4">데이터 시각화 - 완성 코드</div><div class="code-wrap" id="cb791421456">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import csv
+import matplotlib.pyplot as plt
+
+f = open(&#x27;food.csv&#x27;, encoding=&#x27;cp949&#x27;)
+data = csv.reader(f)
+next(data)   # 헤더 건너뛰기
+
+pz = []      # 피자 검색지수
+ck = []      # 치킨 검색지수
+date = []    # 날짜
+
+for row in data:
+    row[1:] = map(int, row[1:])
+    date.append(row[0])
+    pz.append(row[1])
+    ck.append(row[2])
+
+import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+plt.figure(figsize=(10, 5))
+plt.plot(date, pz, &#x27;red&#x27;, label=&#x27;피자&#x27;)
+plt.plot(date, ck, &#x27;blue&#x27;, label=&#x27;치킨&#x27;)
+plt.xticks(rotation=90)
+plt.title(&#x27;피자와 치킨의 검색지수&#x27;)
+plt.legend()
+plt.show()</pre>
+</div><div class="tip-box"><pre>📚 map() 함수란?
+map(함수, 데이터) → &#x27;O 데이터에 □ 함수를 적용해라&#x27;로 해석돼요.
+row[1:] = map(int, row[1:]) → row[1]부터 끝까지 모두 int(정수)로 변환해요.</pre></div><div class="sec-h4">데이터 분석 &amp; 문제 해결</div><div class="highlight-box"><pre>그래프로 무엇을 알 수 있나요?
+• 평균적으로 검색지수가 높은 음식: 사람들은 (피자 / 치킨) 에 관심이 더 많다
+
+비판적으로 생각하기:
+• 이 그래프만으로 &#x27;더 맛있는 음식&#x27;을 알 수 있을까요?
+• 검색지수가 높다고 해서 반드시 &#x27;더 좋아한다&#x27;는 의미는 아니에요!</pre></div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u02b" data-id="u02b" onchange="toggleDone('u02b',this.checked)">
+<label class="done-lbl" for="done_u02b">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+    </section>
+
+    <section class="unit-sec" id="sec-part2">
+      <div class="unit-hdr"><div class="unit-label">PART 02</div><div class="unit-title">파이썬으로 분석하는 공공데이터 — CSV · NumPy 활용</div></div>
+      <div class="content-card" id="u03">
+<div class="card-hdr">
+<span class="card-badge">3장</span>
+<span class="card-title">CSV 데이터 읽기와 분석</span>
+<button class="edit-card-btn" onclick="openEditModal('u03-body','CSV 데이터 읽기와 분석')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u03-body">
+<div class="sec-h4">1. 기온 데이터의 중요성</div><p class="body-p">우리는 뉴스나 앱을 통해 날씨와 기온을 확인하고, 옷차림이나 외출 계획을 결정합니다. 기상청은 지역별 평균, 최고, 최저 기온 데이터를 무료로 제공합니다.</p><div class="sec-h4">2. 데이터 출처 및 접근 방법</div><div class="concept-box">
+<div class="cb-title">📁 기상자료 개방포털</div>
+<pre>URL: https://data.kma.go.kr
+메뉴 경로: 기후통계분석 → 기후분석 → 조건별 통계
+설정: 분류-지상, 지역-서울(또는 원하는 지역), 요소-기온, 기간 설정
+결과: CSV 파일로 다운로드 가능</pre>
+</div><div class="sec-h4">3. CSV 파일이란?</div><p class="body-p">CSV는 Comma-Separated Values(쉼표로 구분된 값)의 줄임말이에요. 텍스트 기반의 데이터 파일로, 엑셀이나 메모장 등에서 열 수 있어요.</p><div class="code-wrap" id="cb791005360">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code"># CSV 파일의 구조 예시
+날짜,평균기온,최고기온,최저기온
+2002-06-01,22.5,28.3,17.2
+2002-06-02,23.1,29.0,18.5
+2002-06-03,21.8,27.4,16.9
+
+# 첫 번째 줄은 &#x27;헤더(header)&#x27; - 각 열이 무엇을 의미하는지 나타냄</pre>
+</div><div class="practice-box-card">
+<div class="pb-title">🛠️ 실습 1 — CSV 파일 다운로드</div>
+<pre class="practice-steps">기상자료개방포털(data.kma.go.kr)에서 대구의 2000년 1월 1일부터 2024년 12월 31일까지 기온 데이터를 CSV로 다운로드해 보세요.
+다운로드한 파일을 엑셀 또는 메모장으로 열어 구조를 확인해 보세요.</pre>
+
+</div><div class="sec-h4">4. CSV 파일 읽기</div><div class="warn-box"><pre>유의사항: csv 파일과 파이썬 코드(.py) 파일은 반드시 같은 폴더(디렉토리) 안에 저장해야 해요!
+FileNotFoundError: [Errno 2] No such file or directory: &#x27;seoul.csv&#x27; 오류가 나면 파일 위치를 확인하세요.</pre></div><div class="code-wrap" id="cb791590496">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import csv
+
+# CSV 파일 열기
+f = open(&#x27;seoul.csv&#x27;, &#x27;r&#x27;, encoding=&#x27;utf-8-sig&#x27;)  # utf-8-sig: BOM 제거
+data = csv.reader(f)  # csv reader 객체 생성
+
+# 데이터 출력
+for row in data:
+    print(row)
+
+f.close()  # 파일 닫기</pre>
+</div><div class="code-wrap" id="cb791591040">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import csv
+f = open(&#x27;seoul.csv&#x27;, &#x27;r&#x27;, encoding=&#x27;utf-8-sig&#x27;)
+data = csv.reader(f)
+header = next(data)  # 첫 번째 줄(헤더) 저장
+print(&#x27;헤더:&#x27;, header)
+
+# 나머지 데이터만 처리
+for row in data:
+    print(row)
+
+f.close()</pre>
+</div><div class="concept-box">
+<div class="cb-title">▶ 개념 정리: csv 모듈 사용법</div>
+<pre>1. import csv                                      : csv 모듈 불러오기
+2. f = open(&#x27;파일명.csv&#x27;, &#x27;r&#x27;, encoding=&#x27;utf-8-sig&#x27;) : 파일 열기
+3. data = csv.reader(f)                            : reader 객체 생성
+4. header = next(data)                             : 헤더(첫 줄) 건너뛰기
+5. for row in data: ...                            : 한 줄씩 읽기
+※ 한글 파일: encoding=&#x27;cp949&#x27; 또는 &#x27;utf-8-sig&#x27;</pre>
+</div><div class="sec-h4">5. 기온 데이터에 질문하기</div><div class="concept-box">
+<div class="cb-title">💬 기온 공공데이터에 던지는 질문들</div>
+<pre>❓ 서울이 가장 더웠던 날은 언제였을까? 얼마나 더웠을까?
+❓ 일교차가 가장 큰 시기는 언제일까?
+❓ 대구와 서울 중 더 더운 날이 많은 도시는 어디일까?</pre>
+</div><div class="sec-h4">6. 서울이 가장 더웠던 날 찾기</div><div class="code-wrap" id="cb791452400">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import csv
+
+f = open(&#x27;seoul.csv&#x27;)
+data = csv.reader(f)
+header = next(data)  # 헤더 저장하기
+
+max_temp = -999  # 최고기온 임시 초기값
+max_date = &#x27;&#x27;    # 날짜 초기값
+
+for row in data:
+    if row[2] == &#x27;&#x27;:   # 빈 값 건너뛰기
+        continue
+    temp = float(row[2])  # 최고기온 열 (인덱스 2)
+    if temp &gt; max_temp:
+        max_temp = temp
+        max_date = row[0]  # 날짜 열 (인덱스 0)
+
+print(f&#x27;서울이 가장 더웠던 날: {max_date}&#x27;)
+print(f&#x27;최고기온: {max_temp}°C&#x27;)
+
+f.close()</pre>
+</div><div class="practice-box-card">
+<div class="pb-title">🛠️ 실습 2 — 내 생일의 기온 변화 그래프 그리기</div>
+<pre class="practice-steps">기상자료개방포털에서 내가 태어난 날부터 2024년 생일까지 기온 CSV를 다운로드하세요.
+예) 2013년 8월 12일 ~ 2024년 8월 12일
+데이터에서 불필요한 요소를 삭제하고, 연도별 기온 변화를 선 그래프로 그려보세요.</pre>
+<button class="ans-toggle" onclick="toggleAns('pracp2')" id="btn_pracp2">
+💡 정답 코드 보기 ▼
+</button>
+<div class="ans-panel" id="ans_pracp2" style="display:none">
+<div class="code-wrap" id="cb791454752">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import csv
+import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+years = []
+temps = []
+
+f = open(&#x27;birthday.csv&#x27;, &#x27;r&#x27;, encoding=&#x27;utf-8-sig&#x27;)
+data = csv.reader(f)
+next(data)  # 헤더 건너뛰기
+
+for row in data:
+    if row[1] == &#x27;&#x27;: continue
+    years.append(row[0])       # 날짜
+    temps.append(float(row[1]))  # 평균기온
+
+f.close()
+
+plt.plot(years, temps, marker=&#x27;o&#x27;, color=&#x27;orange&#x27;)
+plt.title(&#x27;내 생일의 기온 변화&#x27;)
+plt.xlabel(&#x27;연도&#x27;)
+plt.ylabel(&#x27;기온 (°C)&#x27;)
+plt.xticks(rotation=90)
+plt.show()</pre>
+</div>
+<div class='ans-note'>생일 날짜 CSV를 birthday.csv로 저장 후 실행하세요!</div>
+</div>
+</div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u03" data-id="u03" onchange="toggleDone('u03',this.checked)">
+<label class="done-lbl" for="done_u03">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+<div class="content-card" id="u03b">
+<div class="card-hdr">
+<span class="card-badge">실습</span>
+<span class="card-title">히스토그램 — 데이터 분포를 한눈에 파악하기</span>
+<button class="edit-card-btn" onclick="openEditModal('u03b-body','히스토그램 — 데이터 분포를 한눈에 파악하기')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u03b-body">
+<div class="sec-h4">1. 히스토그램이란?</div><p class="body-p">히스토그램은 자료의 분포 상태를 직사각형 모양의 막대로 나타낸 그래프예요. 막대그래프(bar)와 달리, 연속적인 숫자 데이터의 &#x27;빈도(구간별 개수)&#x27;를 나타낼 때 사용해요.</p><div style="overflow-x:auto;margin:8px 0 12px">
+<table style="width:100%;border-collapse:collapse;font-size:13px">
+<tr style="background:#1B5E20;color:#FFF">
+<th style="padding:7px 12px">구분</th><th style="padding:7px 12px">막대그래프 (bar)</th><th style="padding:7px 12px">히스토그램 (hist)</th>
+</tr>
+<tr style="background:#F1F8F1">
+<td style="padding:7px 12px;border-bottom:1px solid #ddd">x축 데이터</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">범주형 (이름, 종류 등)</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">연속형 숫자 (온도, 점수 등)</td>
+</tr>
+<tr>
+<td style="padding:7px 12px;border-bottom:1px solid #ddd">막대 간격</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">막대 사이 간격 있음</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">막대 사이 간격 없음 (연속)</td>
+</tr>
+<tr style="background:#F1F8F1">
+<td style="padding:7px 12px;border-bottom:1px solid #ddd">용도</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">항목별 비교</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">데이터 분포 확인</td>
+</tr>
+<tr>
+<td style="padding:7px 12px">함수</td><td style="padding:7px 12px">plt.bar(x, y)</td><td style="padding:7px 12px">plt.hist(data, bins=구간수)</td>
+</tr>
+</table>
+</div><div class="sec-h4">2. 히스토그램 그리기</div><div class="code-wrap" id="cb791287200">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+import csv
+
+# 기온 데이터 불러오기
+temps = []
+f = open(&#x27;seoul.csv&#x27;)
+data = csv.reader(f)
+next(data)  # 헤더 건너뛰기
+
+for row in data:
+    if row[1] != &#x27;&#x27;:             # 평균기온 열이 비어있지 않을 때
+        temps.append(float(row[1]))
+f.close()
+
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+plt.hist(temps,           # 데이터
+         bins=100,        # 구간 수 (클수록 세밀한 막대)
+         color=&#x27;red&#x27;)     # 색상
+plt.title(&#x27;서울 기온 분포 (히스토그램)&#x27;)
+plt.xlabel(&#x27;기온 (°C)&#x27;)
+plt.ylabel(&#x27;빈도&#x27;)
+plt.show()</pre>
+</div><div class="concept-box">
+<div class="cb-title">▶ 개념 정리: 히스토그램 핵심 속성</div>
+<pre>bins     : 구간(막대)의 수. 클수록 더 세밀한 분포를 볼 수 있어요.
+color    : 막대 색상 설정 (예: &#x27;red&#x27;, &#x27;blue&#x27;, &#x27;#FF5733&#x27;)
+edgecolor: 막대 테두리 색 (예: edgecolor=&#x27;black&#x27;)
+alpha    : 투명도 0~1 (여러 그래프 겹칠 때 유용, 예: alpha=0.5)</pre>
+</div><div class="sec-h4">1월과 8월 필터링 예시</div><div class="code-wrap" id="cb791117136">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code"># 1월과 8월 데이터 필터링 예시
+temps_jan = []  # 1월 데이터
+temps_aug = []  # 8월 데이터
+
+for row in data:
+    if row[1] == &#x27;&#x27;: continue
+    month = row[0].split(&#x27;-&#x27;)[1]  # 날짜에서 월 추출
+    if month == &#x27;01&#x27;:             # 1월
+        temps_jan.append(float(row[1]))
+    elif month == &#x27;08&#x27;:           # 8월
+        temps_aug.append(float(row[1]))</pre>
+</div><div class="practice-box-card">
+<div class="pb-title">🛠️ 실습 3 — 서울 기온 데이터를 히스토그램으로 표현하기</div>
+<pre class="practice-steps">① 1907~2018년까지 (월/일 단위) 히스토그램 전체 표현
+   - 구간(bins): 100, 색상: 빨간색
+
+② 1월과 8월의 데이터를 각각 히스토그램으로 시각화하기
+   힌트: 날짜 데이터에서 월(month)을 추출하여 필터링해요.
+   row[0].split(&#x27;-&#x27;)[1] 로 월을 추출할 수 있어요.</pre>
+<button class="ans-toggle" onclick="toggleAns('pracp3')" id="btn_pracp3">
+💡 정답 코드 보기 ▼
+</button>
+<div class="ans-panel" id="ans_pracp3" style="display:none">
+<div class="code-wrap" id="cb791317408">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">#실습3
+# 서울 기온데이터 1, 8월 표현하기
+
+import csv
+import matplotlib.pyplot as plt
+
+f = open(&#x27;seoul.csv&#x27;)
+data = csv.reader(f)
+next(data)
+
+aug = []   # 8월 최고기온 값 저장 리스트
+jan = []   # 1월 최고기온 값 저장 리스트
+
+for row in data:
+    month = row[0].split(&#x27;-&#x27;)[1]    # csv파일 열의 첫번째 일자를 - 기준으로 2번째 항목
+    if row[1] != &#x27;&#x27;:
+        if month == &#x27;08&#x27;:
+            aug.append(float(row[1]))
+        if month == &#x27;01&#x27;:
+            jan.append(float(row[1]))
+
+plt.hist(aug, bins=100, color=&#x27;r&#x27;, label=&#x27;Aug&#x27;)
+plt.hist(jan, bins=100, color=&#x27;b&#x27;, label=&#x27;Jan&#x27;)
+plt.legend()
+plt.show()</pre>
+</div>
+<div class='ans-note'>seoul.csv의 날짜는 &#x27;YYYY-MM-DD&#x27; 형식이에요. split(&#x27;-&#x27;)[1]로 월만 뽑을 수 있어요.</div>
+</div>
+</div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u03b" data-id="u03b" onchange="toggleDone('u03b',this.checked)">
+<label class="done-lbl" for="done_u03b">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+<div class="content-card" id="u04">
+<div class="card-hdr">
+<span class="card-badge">4장</span>
+<span class="card-title">인구 공공데이터 시각화</span>
+<button class="edit-card-btn" onclick="openEditModal('u04-body','인구 공공데이터 시각화')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u04-body">
+<div class="sec-h4">1. 데이터 준비 — 행정안전부 인구 통계</div><p class="body-p">행정안전부 홈페이지(mois.go.kr)에서 지역별·연령별 인구 데이터를 무료로 다운받을 수 있어요.</p><div class="concept-box">
+<div class="cb-title">📁 다운로드 방법</div>
+<pre>① 행정안전부 홈페이지 (mois.go.kr) 접속
+② 경로: 정책자료 → 통계 → 주민등록 인구통계
+③ 메뉴: 연령별 인구현황 → 통계탭
+④ 설정: 조회기간(원하는 월), 연령구분(1세), 만 연령구분(0~100이상), 전체 읍면동현황 체크
+⑤ CSV 파일로 다운로드
+💡 남녀 구분 체크 해제 시 전체 인구, 체크 시 남성/여성 데이터를 따로 받을 수 있어요.</pre>
+</div><div class="sec-h4">2. 데이터 읽기 — 우리 동네 인구 구조</div><p class="body-p">데이터를 읽는 단계를 먼저 설계해봐요. 이것이 &#x27;알고리즘 설계&#x27;입니다!</p><div class="highlight-box"><pre>① 인구 데이터 파일 읽기
+② 전체 데이터에서 한 줄씩 반복해서 읽기
+③ 우리 동네에 대한 데이터인지 확인하기 (예: &#x27;압량읍&#x27; 포함 여부)
+④ 우리 동네일 경우 0세~100세 이상까지 인구수 순서대로 저장하기
+⑤ 저장된 연령별 인구수 데이터를 시각화하기</pre></div><div class="code-wrap" id="cb790852608">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import csv
+
+f = open(&#x27;population.csv&#x27;)
+data = csv.reader(f)
+next(data)  # 헤더 건너뛰기
+
+# 우리 동네 &#x27;압량읍&#x27; 데이터 찾기
+for row in data:
+    if &#x27;압량읍&#x27; in row[0]:   # 지역명이 있는 열 확인
+        print(row)           # 해당 행 전체</pre>
+</div><div class="code-wrap" id="cb791628720">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code"># 0~100세 이상 인구만 추출하여 리스트에 저장
+import csv
+
+f = open(&#x27;population.csv&#x27;)
+data = csv.reader(f)
+next(data)
+
+pop_list = []  # 인구수 저장 리스트
+
+for row in data:
+    if &#x27;압량읍&#x27; in row[0]:
+        # 인덱스 3부터 103까지 = 0세~100세
+        for i in row[3:104]:
+            pop_list.append(int(i.replace(&#x27;,&#x27;, &#x27;&#x27;)))
+        break</pre>
+</div><div class="sec-h4">3. 꺾은선 그래프로 인구 구조 시각화</div><div class="code-wrap" id="cb791629536">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+ages = list(range(101))  # 0세 ~ 100세
+# pop_list = [위에서 만든 인구수 리스트]
+
+plt.plot(ages, pop_list, color=&#x27;steelblue&#x27;, linewidth=2)
+plt.title(&#x27;압량읍 연령별 인구 구조&#x27;)
+plt.xlabel(&#x27;나이&#x27;)
+plt.ylabel(&#x27;인구수 (명)&#x27;)
+plt.show()</pre>
+</div><div class="practice-box-card">
+<div class="pb-title">🛠️ 실습 4 — 원하는 지역 입력 → 해당 지역 꺾은선 그래프 자동으로 그리기</div>
+<pre class="practice-steps">input() 함수로 지역명을 입력받아 해당 지역의 인구 구조를 그래프로 그려보세요.
+예) &#x27;압량읍&#x27; 입력 → 압량읍 연령별 인구 꺾은선 그래프 출력</pre>
+<button class="ans-toggle" onclick="toggleAns('pracp4')" id="btn_pracp4">
+💡 정답 코드 보기 ▼
+</button>
+<div class="ans-panel" id="ans_pracp4" style="display:none">
+<div class="code-wrap" id="cb791179968">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">#실습4
+
+import csv
+f = open(&#x27;age.csv&#x27;)
+data = csv.reader(f)
+result = []
+name = input(&#x27;알고 싶은 지역의 이름은?&#x27;)
+
+for row in data:
+    if name in row[0]:
+        for i in row[3:]:
+            result.append(int(i.replace(&#x27;,&#x27;, &#x27;&#x27;)))
+
+import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+plt.title(name + &#x27;지역의 인구구조&#x27;)
+plt.plot(result)
+plt.show()</pre>
+</div>
+<div class='ans-note'>파일명이 교재에 따라 &#x27;population.csv&#x27; 또는 &#x27;age.csv&#x27;일 수 있어요. 실제 다운받은 파일 이름을 확인하세요.</div>
+</div>
+</div><div class="sec-h4">4. 막대 그래프로 인구 구조 시각화</div><div class="code-wrap" id="cb791630160">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+ages = list(range(101))
+
+# 세로 막대 그래프
+plt.bar(ages, pop_list, color=&#x27;steelblue&#x27;)
+plt.title(&#x27;압량읍 연령별 인구 (세로 막대)&#x27;)
+plt.show()
+
+# 수평(가로) 막대 그래프
+plt.barh(ages, pop_list, color=&#x27;coral&#x27;)
+plt.title(&#x27;압량읍 연령별 인구 (가로 막대)&#x27;)
+plt.show()</pre>
+</div><div class="concept-box">
+<div class="cb-title">▶ 개념 정리: bar() vs barh()</div>
+<pre>bar(x, height)  : 세로 막대그래프. x=막대 위치, height=막대 높이
+barh(y, width)  : 수평(가로) 막대그래프. y=막대 위치, width=막대 길이
+인구 구조처럼 항목이 많을 땐 barh()가 더 읽기 쉬워요!</pre>
+</div><div class="sec-h4">5. 항아리 모양 그래프 (남녀 비교)</div><p class="body-p">성별 인구 구조를 비교할 때 &#x27;항아리(피라미드) 그래프&#x27;를 사용해요. 남성 데이터는 왼쪽(음수), 여성 데이터는 오른쪽(양수)에 표시해요.</p><div class="warn-box"><pre>핵심 포인트: 남성 데이터에 음수(-)를 붙이면 왼쪽으로 뻗는 막대가 만들어져요.
+plt.rcParams[&#x27;axes.unicode_minus&#x27;]=False 는 반드시 추가해야 마이너스 기호가 깨지지 않아요!</pre></div><div class="code-wrap" id="cb791483392">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import csv, matplotlib.pyplot as plt
+
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+plt.rcParams[&#x27;axes.unicode_minus&#x27;] = False  # 마이너스 기호 깨짐 방지!
+
+m_list = []  # 남성 인구
+f_list = []  # 여성 인구
+
+# population.csv에서 남녀 데이터 읽기 (남녀 구분 체크 후 다운로드)
+f = open(&#x27;population.csv&#x27;)
+data = csv.reader(f)
+next(data)
+
+for row in data:
+    if &#x27;압량읍&#x27; in row[0]:
+        for i in row[3:104]:
+            m_list.append(int(i.replace(&#x27;,&#x27;, &#x27;&#x27;)))
+    # 여성 데이터 행도 비슷하게 처리
+
+ages = list(range(101))
+plt.barh(ages, [-v for v in m_list], color=&#x27;steelblue&#x27;, label=&#x27;남성&#x27;)
+plt.barh(ages, f_list, color=&#x27;salmon&#x27;, label=&#x27;여성&#x27;)
+plt.title(&#x27;남녀 인구 피라미드&#x27;)
+plt.xlabel(&#x27;인구수&#x27;)
+plt.ylabel(&#x27;나이&#x27;)
+plt.legend()
+plt.show()</pre>
+</div><div class="sec-h4">6. 파이 차트로 인구 비율 나타내기</div><p class="body-p">연령대별 비율(예: 청소년/청년/중장년/노인 비율)을 파이 차트로 나타낼 수 있어요.</p><div class="code-wrap" id="cb791486160">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import csv, matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+# pop_list 준비 (위에서 구한 인구수 리스트)
+group_labels = [&#x27;0~14세 (유소년)&#x27;, &#x27;15~64세 (생산연령)&#x27;, &#x27;65세 이상 (고령)&#x27;]
+group_data = [
+    sum(pop_list[0:15]),    # 0~14세
+    sum(pop_list[15:65]),   # 15~64세
+    sum(pop_list[65:])      # 65세 이상
+]
+
+plt.pie(group_data, labels=group_labels, autopct=&#x27;%1.1f%%&#x27;, startangle=90)
+plt.title(&#x27;연령대별 인구 비율&#x27;)
+plt.show()</pre>
+</div><div class="practice-box-card">
+<div class="pb-title">🛠️ 실습 5 — 원하는 지역 성별 인구를 파이 차트로 그리기</div>
+<pre class="practice-steps">input() 함수로 지역명을 입력받아 그 지역의 남성/여성 인구 비율을 파이 차트로 그려보세요.
+예) &#x27;압량읍&#x27; 입력 → 압량읍 남성/여성 인구 파이 차트 출력</pre>
+<button class="ans-toggle" onclick="toggleAns('pracp5')" id="btn_pracp5">
+💡 정답 코드 보기 ▼
+</button>
+<div class="ans-panel" id="ans_pracp5" style="display:none">
+<div class="code-wrap" id="cb791356592">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import csv, matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+name = input(&#x27;알고 싶은 지역의 이름은?&#x27;)
+
+m_total = 0  # 남성 합계
+f_total = 0  # 여성 합계
+
+f = open(&#x27;population.csv&#x27;)
+data = csv.reader(f)
+next(data)
+
+for row in data:
+    if name in row[0]:
+        if &#x27;남&#x27; in row[1]:   # 남성 행
+            m_total = sum(int(i.replace(&#x27;,&#x27;,&#x27;&#x27;)) for i in row[3:104] if i)
+        elif &#x27;여&#x27; in row[1]:  # 여성 행
+            f_total = sum(int(i.replace(&#x27;,&#x27;,&#x27;&#x27;)) for i in row[3:104] if i)
+
+labels = [&#x27;남성&#x27;, &#x27;여성&#x27;]
+sizes = [m_total, f_total]
+
+plt.pie(sizes, labels=labels, autopct=&#x27;%1.1f%%&#x27;, colors=[&#x27;steelblue&#x27;,&#x27;salmon&#x27;])
+plt.title(name + &#x27; 남녀 인구 비율&#x27;)
+plt.show()</pre>
+</div>
+<div class='ans-note'>남녀 구분 체크 후 다운로드한 CSV 파일을 사용해요!</div>
+</div>
+</div><div class="sec-h4">7. 산점도(버블 차트)로 나타내기</div><p class="body-p">산점도는 가로축과 세로축을 기준으로 두 요소가 어떤 관계를 맺고 있는지 나타낸 그래프예요. 버블 차트는 점의 크기(s)로 세 번째 데이터까지 표현할 수 있어요!</p><div class="code-wrap" id="cb791358096">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import matplotlib.pyplot as plt
+import csv
+
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+# 예시: 연령대(x), 남성 인구(y), 크기=여성 인구
+age_groups = list(range(0, 101, 10))  # 0,10,20,...,100
+m_groups = [sum(m_list[i:i+10]) for i in range(0, 100, 10)]
+f_groups = [sum(f_list[i:i+10]) for i in range(0, 100, 10)]
+
+plt.scatter(age_groups, m_groups, s=[v//10 for v in f_groups],
+            alpha=0.6, c=age_groups, cmap=&#x27;viridis&#x27;)
+plt.colorbar(label=&#x27;연령대&#x27;)
+plt.title(&#x27;연령대별 인구 버블 차트&#x27;)
+plt.xlabel(&#x27;연령대&#x27;)
+plt.ylabel(&#x27;남성 인구&#x27;)
+plt.show()</pre>
+</div><div class="practice-box-card">
+<div class="pb-title">🛠️ 실습 6 — 원하는 지역 연령대별 성별 비율을 산점도로 표현하기</div>
+<pre class="practice-steps">input()으로 지역명을 입력받아 해당 지역의 연령대별 남녀 인구를 산점도로 그려보세요.
+참고) matplotlib 컬러맵: https://matplotlib.org/gallery/color/named_colors.html</pre>
+<button class="ans-toggle" onclick="toggleAns('pracp6')" id="btn_pracp6">
+💡 정답 코드 보기 ▼
+</button>
+<div class="ans-panel" id="ans_pracp6" style="display:none">
+<div class="code-wrap" id="cb791360960">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import csv, matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+name = input(&#x27;알고 싶은 지역의 이름은?&#x27;)
+
+m_list, f_list = [], []
+
+f = open(&#x27;population.csv&#x27;)
+data = csv.reader(f)
+next(data)
+
+for row in data:
+    if name in row[0]:
+        if &#x27;남&#x27; in row[1]:
+            m_list = [int(i.replace(&#x27;,&#x27;,&#x27;&#x27;)) for i in row[3:104] if i]
+        elif &#x27;여&#x27; in row[1]:
+            f_list = [int(i.replace(&#x27;,&#x27;,&#x27;&#x27;)) for i in row[3:104] if i]
+
+ages = list(range(101))
+
+plt.scatter(ages, m_list, color=&#x27;steelblue&#x27;, alpha=0.6, s=30, label=&#x27;남성&#x27;)
+plt.scatter(ages, f_list, color=&#x27;salmon&#x27;, alpha=0.6, s=30, label=&#x27;여성&#x27;)
+plt.title(name + &#x27; 연령별 남녀 인구 산점도&#x27;)
+plt.xlabel(&#x27;나이&#x27;)
+plt.ylabel(&#x27;인구수&#x27;)
+plt.legend()
+plt.show()</pre>
+</div>
+<div class='ans-note'>남녀 구분 데이터가 필요해요. 행정안전부에서 남녀 구분 체크 후 다운로드하세요.</div>
+</div>
+</div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u04" data-id="u04" onchange="toggleDone('u04',this.checked)">
+<label class="done-lbl" for="done_u04">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+<div class="content-card" id="u04b">
+<div class="card-hdr">
+<span class="card-badge">실습</span>
+<span class="card-title">대중교통 데이터 — 티머니로 서울 지하철 분석하기</span>
+<button class="edit-card-btn" onclick="openEditModal('u04b-body','대중교통 데이터 — 티머니로 서울 지하철 분석하기')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u04b-body">
+<div class="sec-h4">1. 대중교통 데이터 내려받기</div><div class="concept-box">
+<div class="cb-title">📁 티머니 홈페이지</div>
+<pre>URL: https://www.t-money.co.kr
+경로: 이용안내 클릭 → 대중교통 통계자료
+→ 시간대별, 역별, 노선별 승하차 인원 데이터를 CSV로 다운로드 가능
+
+활용 예시: 시간대별 승하차 인원을 분석하면 &#x27;언제 가장 붐비는지&#x27;, &#x27;유무임 비율이 어떻게 되는지&#x27; 파악할 수 있어요!</pre>
+</div><div class="sec-h4">2. 지하철 시간대별 데이터 시각화</div><div class="code-wrap" id="cb791362544">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import csv, matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+# 데이터 읽기
+f = open(&#x27;subway_time.csv&#x27;, &#x27;r&#x27;, encoding=&#x27;utf-8-sig&#x27;)
+data = csv.reader(f)
+header = next(data)  # 헤더 저장
+hours = list(range(5, 25))   # 5시 ~ 24시
+passengers = [0] * len(hours)
+
+for row in data:
+    try:
+        hour_idx = int(row[2]) - 5
+        if 0 &lt;= hour_idx &lt; len(hours):
+            passengers[hour_idx] += int(row[3].replace(&#x27;,&#x27;, &#x27;&#x27;))
+    except: continue
+
+plt.bar(hours, passengers, color=&#x27;steelblue&#x27;)
+plt.title(&#x27;시간대별 지하철 승차 인원&#x27;)
+plt.xlabel(&#x27;시간&#x27;)
+plt.ylabel(&#x27;승차 인원 (명)&#x27;)
+plt.show()</pre>
+</div><div class="practice-box-card">
+<div class="pb-title">🛠️ 실습 7 — 모든 역의 유무임 승하차 비율을 파이 차트로 나타내기</div>
+<pre class="practice-steps">티머니에서 다운받은 데이터에서 유임과 무임 승하차 인원을 구분해서 전체 비율을 파이 차트로 표현하자.
+힌트: 유임 열과 무임 열을 각각 합산한 뒤 pie() 함수로 나타내요.</pre>
+<button class="ans-toggle" onclick="toggleAns('pracp7')" id="btn_pracp7">
+💡 정답 코드 보기 ▼
+</button>
+<div class="ans-panel" id="ans_pracp7" style="display:none">
+<div class="code-wrap" id="cb791771920">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import csv, matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+f = open(&#x27;subway_time.csv&#x27;, &#x27;r&#x27;, encoding=&#x27;utf-8-sig&#x27;)
+data = csv.reader(f)
+header = next(data)
+
+paid_total = 0     # 유임 합계
+free_total = 0     # 무임 합계
+
+for row in data:
+    try:
+        paid_total += int(row[3].replace(&#x27;,&#x27;, &#x27;&#x27;))   # 유임 승차 열
+        free_total += int(row[4].replace(&#x27;,&#x27;, &#x27;&#x27;))   # 무임 승차 열
+    except: continue
+
+labels = [&#x27;유임&#x27;, &#x27;무임&#x27;]
+sizes = [paid_total, free_total]
+
+plt.pie(sizes, labels=labels, autopct=&#x27;%1.1f%%&#x27;,
+        colors=[&#x27;steelblue&#x27;, &#x27;salmon&#x27;], startangle=90)
+plt.title(&#x27;지하철 유무임 승차 비율&#x27;)
+plt.show()</pre>
+</div>
+<div class='ans-note'>열 번호(row[3], row[4])는 실제 다운받은 파일의 헤더를 print(header)로 확인하세요!</div>
+</div>
+</div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u04b" data-id="u04b" onchange="toggleDone('u04b',this.checked)">
+<label class="done-lbl" for="done_u04b">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+<div class="content-card" id="u05">
+<div class="card-hdr">
+<span class="card-badge">5장</span>
+<span class="card-title">NumPy 라이브러리 활용</span>
+<button class="edit-card-btn" onclick="openEditModal('u05-body','NumPy 라이브러리 활용')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u05-body">
+<div class="sec-h4">1. NumPy 라이브러리란?</div><p class="body-p">NumPy(넘파이)는 파이썬에서 수치 계산을 빠르게 처리하기 위한 라이브러리예요.</p><div style="overflow-x:auto;margin:8px 0 12px">
+<table style="width:100%;border-collapse:collapse;font-size:13px">
+<tr style="background:#1565C0;color:#FFF">
+<th style="padding:7px 12px">항목</th><th style="padding:7px 12px">NumPy</th><th style="padding:7px 12px">Pyplot (matplotlib.pyplot)</th>
+</tr>
+<tr style="background:#EFF6FF">
+<td style="padding:7px 12px;border-bottom:1px solid #ddd">목적</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">데이터 계산, 배열(행렬) 처리</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">데이터 시각화(그래프 그리기)</td>
+</tr>
+<tr>
+<td style="padding:7px 12px;border-bottom:1px solid #ddd">역할</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">수학 연산을 빠르게 처리하는 엔진</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">그래프를 그리는 도구</td>
+</tr>
+<tr style="background:#EFF6FF">
+<td style="padding:7px 12px">대표 기능</td><td style="padding:7px 12px">배열 생성, 평균/합계/표준편차, 벡터연산</td><td style="padding:7px 12px">선그래프, 막대그래프, 산점도, 히스토그램</td>
+</tr>
+</table>
+</div><div class="sec-h4">2. NumPy 기본 사용법</div><div class="code-wrap" id="cb791725424">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import numpy as np  # numpy를 np라는 별명으로 불러오기
+
+# 1. numpy 배열 생성
+arr = np.array([1, 2, 3, 4, 5])
+print(arr)          # [1 2 3 4 5]
+print(type(arr))    # &lt;class &#x27;numpy.ndarray&#x27;&gt;
+
+# 2. 통계 함수
+print(np.mean(arr))   # 3.0  (평균)
+print(np.sum(arr))    # 15   (합계)
+print(np.std(arr))    # 1.41 (표준편차)
+print(np.max(arr))    # 5    (최댓값)
+print(np.min(arr))    # 1    (최솟값)
+
+# 3. 벡터 연산 (반복문 없이!)
+print(arr * 2)        # [2 4 6 8 10]
+print(arr + 10)       # [11 12 13 14 15]</pre>
+</div><div class="concept-box">
+<div class="cb-title">▶ 개념 정리: numpy vs 파이썬 리스트</div>
+<pre>파이썬 리스트: 다양한 자료형 가능, 속도 느림
+numpy 배열:   같은 자료형만 가능, 속도 매우 빠름 (대용량 데이터에 필수!)
+np.mean([1,2,3])  →  2.0  (리스트도 바로 통계 함수에 사용 가능)
+벡터 연산: arr * 2 → [2,4,6,8,10]  (반복문 없이 전체 요소에 연산)</pre>
+</div><div class="sec-h4">3. NumPy를 활용한 버블 차트</div><div class="code-wrap" id="cb791160864">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import numpy as np
+import matplotlib.pyplot as plt
+
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+# 랜덤 데이터로 버블 차트 그리기
+np.random.seed(42)   # 재현 가능한 랜덤 시드
+n = 50               # 점의 개수
+
+x = np.random.randn(n)
+y = np.random.randn(n)
+size = np.random.rand(n) * 500   # 버블 크기
+
+plt.scatter(x, y, s=size, alpha=0.5, c=x, cmap=&#x27;viridis&#x27;)
+plt.colorbar(label=&#x27;x 값&#x27;)
+plt.title(&#x27;NumPy 버블 차트&#x27;)
+plt.show()</pre>
+</div><div class="sec-h4">4. NumPy를 활용한 나만의 프로젝트</div><div class="highlight-box"><pre>📋 나만의 프로젝트 단계
+① 관심 있는 데이터 찾기
+   예) 전국에서 영유아들이 가장 많이 사는 지역은?
+   예) 서울에서 지난 5년간 인구가 가장 많이 증가한 구는?
+   예) 우리 동네와 인구 구조가 비슷한 동네는?
+② 질문을 명확한 문제로 정의하기
+   예) 전국 읍면동 중 만 0~6세 이하의 인구 비율 높은 10곳은?
+③ 알고리즘 설계하기
+④ 파이썬 코드 작성하기</pre></div><div class="code-wrap" id="cb791737664">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code"># 비슷한 인구 구조를 가진 지역 찾기 - numpy 활용
+import numpy as np, csv
+
+# 모든 지역 인구 데이터를 numpy 배열로 저장
+all_regions = {}  # {지역명: 인구수 배열}
+f = open(&#x27;population.csv&#x27;, &#x27;r&#x27;, encoding=&#x27;utf-8-sig&#x27;)
+data = csv.reader(f)
+next(data)
+
+for row in data:
+    name = row[0]
+    pop = [int(i.replace(&#x27;,&#x27;,&#x27;&#x27;)) for i in row[3:104] if i]
+    if len(pop) == 101:
+        all_regions[name] = np.array(pop)
+
+# 유클리드 거리로 우리 동네와 가장 비슷한 지역 찾기
+my_region = all_regions.get(&#x27;압량읍&#x27;)
+if my_region is not None:
+    distances = {name: np.linalg.norm(arr - my_region)
+                 for name, arr in all_regions.items()
+                 if name != &#x27;압량읍&#x27;}
+    closest = min(distances, key=distances.get)
+    print(&#x27;가장 비슷한 지역:&#x27;, closest)</pre>
+</div><div class="concept-box">
+<div class="cb-title">유클리드 거리란?</div>
+<pre>두 지역의 인구 구조(배열)가 얼마나 비슷한지를 수치로 나타내는 방법이에요.
+거리가 작을수록 더 비슷한 인구 구조를 가진 지역이에요.
+numpy의 벡터 연산 덕분에 수십만 개 지역도 빠르게 비교할 수 있어요!</pre>
+</div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u05" data-id="u05" onchange="toggleDone('u05',this.checked)">
+<label class="done-lbl" for="done_u05">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+    </section>
+
+    <section class="unit-sec" id="sec-part3">
+      <div class="unit-hdr"><div class="unit-label">PART 03</div><div class="unit-title">Pandas 라이브러리 — 데이터프레임으로 공공데이터 분석</div></div>
+      <div class="content-card" id="u06">
+<div class="card-hdr">
+<span class="card-badge">6장</span>
+<span class="card-title">Pandas 라이브러리 소개</span>
+<button class="edit-card-btn" onclick="openEditModal('u06-body','Pandas 라이브러리 소개')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u06-body">
+<p class="body-p">Pandas(판다스)는 파이썬에서 데이터를 &#x27;표(스프레드시트)&#x27; 형태로 다룰 수 있게 해주는 라이브러리예요. csv 모듈보다 훨씬 강력하고 간단하게 데이터를 분석할 수 있어요.</p><div style="overflow-x:auto;margin:8px 0 12px">
+<table style="width:100%;border-collapse:collapse;font-size:13px">
+<tr style="background:#00796B;color:#FFF">
+<th style="padding:7px 12px">항목</th><th style="padding:7px 12px">csv 모듈 + for 반복문</th><th style="padding:7px 12px">Pandas</th>
+</tr>
+<tr style="background:#E0F2F1">
+<td style="padding:7px 12px;border-bottom:1px solid #ddd">CSV 읽기</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">open(), csv.reader(), for 반복문</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">pd.read_csv('파일.csv')</td>
+</tr>
+<tr>
+<td style="padding:7px 12px;border-bottom:1px solid #ddd">항목 필터링</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">if 조건: 연산... (반복문 필요)</td><td style="padding:7px 12px;border-bottom:1px solid #ddd">df[df['열'] > 값]</td>
+</tr>
+<tr style="background:#E0F2F1">
+<td style="padding:7px 12px">그룹별 통계</td><td style="padding:7px 12px">복잡한 반복문 + 딕셔너리 필요</td><td style="padding:7px 12px">df.groupby('열').sum()</td>
+</tr>
+</table>
+</div><div class="concept-box">
+<div class="cb-title">▶ 개념 정리: 시리즈(Series)와 데이터프레임(DataFrame)</div>
+<pre>● 시리즈(Series)  : 표의 &#x27;열 1개&#x27;라고 생각하면 쉬워요. &#x27;인덱스&#x27;와 &#x27;값&#x27;으로 이루어져 있어요.
+  pd.Series([값1, 값2, 값3])
+
+● 데이터프레임(DataFrame) : 엑셀 같은 &#x27;2차원 표&#x27;. &#x27;인덱스&#x27;는 행 번호, &#x27;컬럼(columns)&#x27;은 열 이름.
+  pd.DataFrame({&#x27;열이름1&#x27;: [값...], &#x27;열이름2&#x27;: [값...]})</pre>
+</div><div class="code-wrap" id="cb140000667470384">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import pandas as pd  # pandas를 pd라는 별명으로 불러오기
+df = pd.read_csv(&#x27;seoul.csv&#x27;, encoding=&#x27;utf-8-sig&#x27;)
+print(df)</pre>
+</div><div class="concept-box">
+<div class="cb-title">▶ 개념 정리: 데이터 살펴보기 함수</div>
+<pre>df.head(n)    : 위에서 n개의 행 출력. n을 입력하지 않으면 자동으로 5개가 출력되어요.
+df.shape      : 데이터프레임의 크기 (행 수, 열 수) 확인
+df.columns    : 열 이름(컬럼) 목록 확인
+df.info()     : 자료형, 빠진 값(결측치) 등 상세 정보 확인
+df.describe() : 수치 열의 기초 통계 (평균, 최솟값, 최댓값 등)</pre>
+</div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u06" data-id="u06" onchange="toggleDone('u06',this.checked)">
+<label class="done-lbl" for="done_u06">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+<div class="content-card" id="u07">
+<div class="card-hdr">
+<span class="card-badge">UNIT 07~08</span>
+<span class="card-title">데이터 추출하기 (열/행/loc/iloc) + 실습 8</span>
+<button class="edit-card-btn" onclick="openEditModal('u07-body','데이터 추출하기 (열/행/loc/iloc) + 실습 8')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u07-body">
+<div class="sec-h4">1. 열 단위 데이터 추출하기</div><div class="concept-box">
+<div class="cb-title">▶ 개념 정리: 열 단위 데이터 추출</div>
+<pre>df[&#x27;열 이름&#x27;]
+추출하고 싶은 열(컬럼)의 이름을 대괄호[ ] 안에 넣어주세요.
+
+df[[&#x27;열 이름1&#x27;, &#x27;열 이름2&#x27;]]
+2개 이상의 열을 추출할 때는 대괄호 두 개를 사용해요.</pre>
+</div><div class="sec-h4">2. 행 단위 데이터 추출하기 (loc / iloc)</div><div class="concept-box">
+<div class="cb-title">▶ 개념 정리: df.loc / df.iloc</div>
+<pre>df.loc[&#x27;인덱스 이름&#x27;]
+대괄호[ ] 안에 추출하고자 하는 행의 &#x27;인덱스 이름&#x27;을 적어주세요.
+
+df.loc[&#x27;인덱스 이름&#x27;, &#x27;열 이름&#x27;]
+특정 행의 특정 열만 추출하려면 &#x27;인덱스 이름&#x27;과 &#x27;열 이름&#x27;을 같이 적어주세요.
+
+df.iloc[인덱스 번호]
+loc와 달리 이름 대신 &#x27;번호(위치)&#x27;로 행을 추출해요.
+df.iloc[0]   → 첫 번째 행
+df.iloc[0:5] → 0~4번째 행 (끝 미포함)</pre>
+</div><div class="practice-box-card">
+<div class="pb-title">🛠️ 실습 8 — 기온 데이터 Pandas로 읽고 살펴보기</div>
+<pre class="practice-steps">3장에서 다운받은 기온 CSV 파일(seoul.csv)을 pandas로 불러와 알아보세요.
+① df.head()로 처음 5행 출력하기
+② df.shape로 행과 열 수 확인하기
+③ df.columns로 컬럼 이름 살펴보기
+④ &#x27;평균기온&#x27; 열만 추출해 출력하기
+⑤ df.describe()로 기본 통계 확인하기</pre>
+<button class="ans-toggle" onclick="toggleAns('pracp8')" id="btn_pracp8">
+💡 정답 코드 보기 ▼
+</button>
+<div class="ans-panel" id="ans_pracp8" style="display:none">
+<div class="code-wrap" id="cb791006736">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import pandas as pd
+
+df = pd.read_csv(&#x27;seoul.csv&#x27;, encoding=&#x27;utf-8-sig&#x27;)
+
+# ① 처음 5행 출력
+print(df.head())
+
+# ② 행과 열 수 확인
+print(&#x27;크기:&#x27;, df.shape)
+
+# ③ 컬럼 이름 확인
+print(&#x27;컬럼:&#x27;, df.columns.tolist())
+
+# ④ &#x27;평균기온&#x27; 열만 추출
+print(df[&#x27;평균기온&#x27;])
+
+# ⑤ 기본 통계
+print(df.describe())</pre>
+</div>
+<div class='ans-note'>df.columns로 실제 열 이름을 확인한 후 &#x27;평균기온&#x27;을 정확한 열 이름으로 바꿔주세요!</div>
+</div>
+</div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u07" data-id="u07" onchange="toggleDone('u07',this.checked)">
+<label class="done-lbl" for="done_u07">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+<div class="content-card" id="u09">
+<div class="card-hdr">
+<span class="card-badge">UNIT 09</span>
+<span class="card-title">데이터를 그룹으로 묶어 합계 구하기 — groupby() + 실습 9</span>
+<button class="edit-card-btn" onclick="openEditModal('u09-body','데이터를 그룹으로 묶어 합계 구하기 — groupby() + 실습 9')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u09-body">
+<p class="body-p">groupby()는 특정 열을 기준으로 데이터를 그룹지어 집계하는 함수예요. 엑셀의 &#x27;피벗테이블&#x27;과 비슷한 역할을 해요!</p><div class="concept-box">
+<div class="cb-title">▶ 개념 정리: df.groupby()</div>
+<pre>df.groupby(&#x27;그룹화할 열 이름&#x27;).sum()
+데이터프레임 df에서 &#x27;그룹화할 열 이름&#x27;을 기준으로 그룹을 묶어서 합산해요.
+
+sum()  외에도 mean()(평균), max()(최댓값), min()(최솟값) 등을 연결해 쓸 수 있어요.</pre>
+</div><div class="code-wrap" id="cb791745344">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import pandas as pd
+data = {
+    &#x27;학년&#x27;: [&#x27;1학년&#x27;, &#x27;2학년&#x27;, &#x27;3학년&#x27;, &#x27;1학년&#x27;, &#x27;2학년&#x27;],
+    &#x27;학생 수&#x27;: [10, 15, 12, 8, 20]
+}
+df = pd.DataFrame(data)
+# &#x27;학년&#x27;을 기준으로 그룹 묶고 학생 수 합산하기
+result = df.groupby(&#x27;학년&#x27;).sum()
+print(result)</pre>
+</div><div class="result-box">
+<div class="result-label">▶ 실행 결과</div>
+<pre class="result-code">학생 수
+학년
+1학년      18
+2학년      35
+3학년      12</pre>
+</div><div class="practice-box-card">
+<div class="pb-title">🛠️ 실습 9 — 요일별 지하철 승차 인원 groupby + 그래프 시각화</div>
+<pre class="practice-steps">5장에서 다운받은 티머니 지하철 승차 데이터를 pandas로 불러와 요일별 승차 인원을 분석해보세요.
+① pd.read_csv()로 파일 불러오기
+② groupby(&#x27;요일&#x27;).sum()으로 요일별 승차 인원 합산하기
+③ matplotlib로 결과를 막대그래프로 시각화하기
+④ 가장 승차 인원이 많은 요일은 언제인지 분석한 내용을 작성하기</pre>
+<button class="ans-toggle" onclick="toggleAns('pracp9')" id="btn_pracp9">
+💡 정답 코드 보기 ▼
+</button>
+<div class="ans-panel" id="ans_pracp9" style="display:none">
+<div class="code-wrap" id="cb791735728">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import pandas as pd
+import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+df = pd.read_csv(&#x27;subway_time.csv&#x27;, encoding=&#x27;utf-8-sig&#x27;)
+
+# 요일별 승차 인원 합산
+result = df.groupby(&#x27;요일&#x27;)[&#x27;승차총승객수&#x27;].sum()
+print(result)
+
+# 막대그래프로 시각화
+result.plot(kind=&#x27;bar&#x27;, color=&#x27;steelblue&#x27;)
+plt.title(&#x27;요일별 지하철 승차 인원&#x27;)
+plt.xlabel(&#x27;요일&#x27;)
+plt.ylabel(&#x27;승차 인원 (명)&#x27;)
+plt.xticks(rotation=0)
+plt.tight_layout()
+plt.show()</pre>
+</div>
+<div class='ans-note'>열 이름 &#x27;요일&#x27;, &#x27;승차총승객수&#x27;는 실제 파일의 헤더를 df.columns로 확인 후 수정하세요!</div>
+</div>
+</div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u09" data-id="u09" onchange="toggleDone('u09',this.checked)">
+<label class="done-lbl" for="done_u09">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+<div class="content-card" id="u10">
+<div class="card-hdr">
+<span class="card-badge">UNIT 10</span>
+<span class="card-title">조건 필터링 + Pandas &amp; Matplotlib 통합 실습 — 실습 10</span>
+<button class="edit-card-btn" onclick="openEditModal('u10-body','조건 필터링 + Pandas &amp; Matplotlib 통합 실습 — 실습 10')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u10-body">
+<p class="body-p">pandas에서는 조건에 맞는 행만 선택하는 것도 단 한 줄로 가능해요. for 반복문에서 if를 쓰던 방식을 단 한 줄로 대체할 수 있어요!</p><div class="concept-box">
+<div class="cb-title">▶ 개념 정리: 조건 필터링</div>
+<pre>df[ df[&#x27;열&#x27;] &gt; 값 ]
+대괄호 안에 조건식을 넣어주면, 조건이 True인 행만 반환돼요.
+
+df[df[&#x27;기온&#x27;] &gt; 30]           # 기온이 30도 초과하는 행만 출력
+df[df[&#x27;요일&#x27;] == &#x27;Mon&#x27;]       # 요일이 &#x27;Mon&#x27;인 행만 출력
+df[df[&#x27;지역&#x27;] == &#x27;압량읍&#x27;]     # 지역명이 압량읍인 행만</pre>
+</div><div class="practice-box-card">
+<div class="pb-title">🛠️ 실습 10 — Pandas + Matplotlib 통합 프로젝트</div>
+<pre class="practice-steps">4장에서 다운받은 행정안전부 인구 데이터(population.csv)를 판다스로 불러와 아래 문제를 분석해 보세요.
+① pd.read_csv()로 파일 불러오기
+② df.head(), df.info()로 데이터 기본 구조 파악하기
+③ 원하는 지역(예: 압량읍) 데이터만 조건 필터링으로 추출하기
+④ 연령별 인구 구조를 꺾은선 그래프로 시각화하기
+⑤ 65세 이상 인구와 0~14세 인구 비율을 각각 계산하기
+⑥ 분석 결과를 토대로 우리 동네의 인구 구조를 설명하는 짧은 글 작성하기</pre>
+<button class="ans-toggle" onclick="toggleAns('pracp10')" id="btn_pracp10">
+💡 정답 코드 보기 ▼
+</button>
+<div class="ans-panel" id="ans_pracp10" style="display:none">
+<div class="code-wrap" id="cb791800064">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import pandas as pd
+import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+# ① 파일 불러오기
+df = pd.read_csv(&#x27;population.csv&#x27;, encoding=&#x27;cp949&#x27;)
+
+# ② 기본 구조 파악
+print(df.head())
+print(df.info())
+
+# ③ 압량읍 데이터만 추출
+my_area = df[df[&#x27;행정구역&#x27;] == &#x27;압량읍&#x27;]
+print(my_area)
+
+# ④ 연령별 인구수 추출 (열 이름 확인 필요)
+# 0세~100세 열을 리스트로 만들기
+age_cols = [str(i) + &#x27;세&#x27; for i in range(101)]   # 열 이름 형식에 맞게 수정
+
+pop_list = my_area[age_cols].values.flatten().tolist()
+ages = list(range(101))
+
+# ⑤ 꺾은선 그래프
+plt.plot(ages, pop_list, color=&#x27;steelblue&#x27;, linewidth=2)
+plt.title(&#x27;압량읍 연령별 인구 구조&#x27;)
+plt.xlabel(&#x27;나이&#x27;)
+plt.ylabel(&#x27;인구수 (명)&#x27;)
+plt.show()
+
+# ⑤ 비율 계산
+total = sum(pop_list)
+youth = sum(pop_list[0:15]) / total * 100
+elderly = sum(pop_list[65:]) / total * 100
+print(f&#x27;유소년(0~14세) 비율: {youth:.1f}%&#x27;)
+print(f&#x27;고령(65세 이상) 비율: {elderly:.1f}%&#x27;)</pre>
+</div>
+<div class='ans-note'>열 이름은 파일마다 달라요. df.columns를 먼저 출력해서 정확한 열 이름을 확인하세요!</div>
+</div>
+</div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u10" data-id="u10" onchange="toggleDone('u10',this.checked)">
+<label class="done-lbl" for="done_u10">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+<div class="content-card" id="u11">
+<div class="card-hdr">
+<span class="card-badge">UNIT 11</span>
+<span class="card-title">새로운 공공데이터로 떠나는 pandas 심화 프로젝트</span>
+<button class="edit-card-btn" onclick="openEditModal('u11-body','새로운 공공데이터로 떠나는 pandas 심화 프로젝트')">✏️ 편집</button>
+</div>
+<div class="card-body" id="u11-body">
+<div class="sec-h4">8. 새로운 공공데이터로 분석 범위 넓히기</div><p class="body-p">지금까지 기온, 인구, 지하철 데이터로 pandas를 연습해봤어요. 이번에는 우리 생활과 더 가까운 두 가지 공공데이터를 새롭게 다뤄볼 거예요.</p><div style="overflow-x:auto;margin:8px 0 12px">
+<table style="width:100%;border-collapse:collapse;font-size:13px">
+<tr style="background:#1565C0;color:#FFF">
+<th style="padding:7px 12px">구분</th><th style="padding:7px 12px">우리 동네 가게 데이터</th><th style="padding:7px 12px">미세먼지 데이터</th>
+</tr>
+<tr style="background:#E3F2FD">
+<td style="padding:7px 12px;border-bottom:1px solid #ccc"><strong>제공 기관</strong></td>
+<td style="padding:7px 12px;border-bottom:1px solid #ccc">소상공인시장진흥공단 (공공데이터포털)</td>
+<td style="padding:7px 12px;border-bottom:1px solid #ccc">서울특별시 (서울 열린데이터광장)</td>
+</tr>
+<tr>
+<td style="padding:7px 12px;border-bottom:1px solid #ccc"><strong>담는 내용</strong></td>
+<td style="padding:7px 12px;border-bottom:1px solid #ccc">전국 상가업소의 상호명, 업종, 주소, 경도·위도</td>
+<td style="padding:7px 12px;border-bottom:1px solid #ccc">자치구별 시간 단위 미세먼지·초미세먼지 농도</td>
+</tr>
+<tr style="background:#E8F5E9">
+<td style="padding:7px 12px"><strong>받는 방법</strong></td>
+<td style="padding:7px 12px;color:#1B5E20;font-weight:700">로그인 없이 바로 다운로드</td>
+<td style="padding:7px 12px;color:#1B5E20;font-weight:700">로그인 없이 바로 다운로드</td>
+</tr>
+</table>
+</div><div class="sec-h4">9. 데이터 다운로드 절차 ① — 우리 동네 가게 데이터</div><div class="concept-box">
+<div class="cb-title">▶ 다운로드 절차: 소상공인시장진흥공단_상가(상권)정보</div>
+<pre>① 공공데이터포털(data.go.kr)에 접속해요.
+② 검색창에 &#x27;상가업소정보&#x27;를 입력해 검색해요.
+③ &#x27;소상공인시장진흥공단_상가(상권)정보&#x27; 파일데이터를 선택해요.
+④ &#x27;다운로드&#x27; 버튼을 눌러 CSV 파일을 받아요. (로그인이 필요 없어요!)
+⑤ 파일 용량이 매우 크기 때문에(전국 데이터), 다운로드 후 우리 지역(예: 경상북도 경산시)만 따로 추려서 사용해요.
+※ 데이터 용량이 큰 경우, 선생님이 미리 우리 지역 데이터만 추출해서 나눠줄 수도 있어요.</pre>
+</div><div class="sec-h4">10. 데이터 다운로드 절차 ② — 서울시 미세먼지 데이터</div><div class="concept-box">
+<div class="cb-title">▶ 다운로드 절차: 서울시 시간별 (초)미세먼지 정보</div>
+<pre>① 서울 열린데이터광장(data.seoul.go.kr)에 접속해요.
+② 검색창에 &#x27;시간별 미세먼지&#x27;를 입력해 검색해요.
+③ &#x27;서울시 시간별 (초)미세먼지 정보&#x27; 데이터셋을 선택해요.
+④ &#x27;파일내려받기&#x27; 표에서 원하는 연도의 CSV 파일을 눌러 다운로드해요. (로그인이 필요 없어요!)
+※ 이 데이터는 서울시 자치구 기준이에요. 자치구별·계절별 비교 연습에는 충분히 좋은 데이터예요.</pre>
+</div><div class="sec-h4">11. 선생님과 함께 풀어보기</div><p class="body-p">다운로드한 상가업소정보 파일(shop.csv)에서, 우리 지역의 치킨집 개수를 구해볼 거예요. 아래 빈칸을 선생님과 함께 채워보세요.</p><div class="code-wrap" id="cb791796048">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import pandas as pd
+df = pd.read_csv(&#x27;shop.csv&#x27;, encoding=&#x27;cp949&#x27;)
+# df.columns 로 열 이름을 먼저 확인해보아요
+
+chicken = df[df[&#x27;상권업종소분류명&#x27;] == &#x27;①&#x27;]   # 빈칸 ① 채우기
+print(&#x27;치킨집 개수:&#x27;, ②)                      # 빈칸 ② 채우기</pre>
+</div><div class="tip-box"><pre>① &#x27;상권업종소분류명&#x27; 열에서 어떤 값이 &#x27;치킨집&#x27;을 의미하는지 df.head()로 직접 확인하고 빈칸 ①에 알맞은 값을 적어보세요.
+② 추려낸 chicken 데이터프레임의 행 개수(=치킨집 개수)를 구하는 코드를 빈칸 ②에 채워보세요.
+Hint! 데이터프레임의 행 개수는 len(데이터프레임) 또는 데이터프레임.shape[0]으로 구할 수 있어요.</pre></div><div class="practice-box-card">
+<div class="pb-title">🛠️ 실습 11 — 우리 동네 업종 분석하기</div>
+<pre class="practice-steps">상가업소정보를 pandas로 분석해 우리 지역 업종 분포를 알아보기
+다운로드한 상가업소정보(shop.csv)에서 우리 지역(시·군·구)의 데이터만 골라 분석해 보세요.
+① pd.read_csv()로 파일 불러오기
+② 조건 필터링으로 우리 지역(시군구명) 데이터만 추출하기
+③ groupby()로 상권업종대분류명별 가게 수 세어보기
+④ matplotlib로 업종별 가게 수를 막대그래프로 시각화하기
+⑤ 우리 지역에 가장 많은 업종은 무엇인지, 그 까닭은 무엇일지 분석한 내용을 작성하기</pre>
+<button class="ans-toggle" onclick="toggleAns('pracp11')" id="btn_pracp11">
+💡 정답 코드 보기 ▼
+</button>
+<div class="ans-panel" id="ans_pracp11" style="display:none">
+<div class="code-wrap" id="cb791947104">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import pandas as pd
+import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+# ① 파일 불러오기
+df = pd.read_csv(&#x27;shop.csv&#x27;, encoding=&#x27;cp949&#x27;)
+
+# ② 우리 지역 데이터만 추출 (예: 경산시)
+my_area = df[df[&#x27;시군구명&#x27;] == &#x27;경산시&#x27;]   # 지역명 수정 필요
+
+# ③ 업종대분류별 가게 수 집계
+result = my_area.groupby(&#x27;상권업종대분류명&#x27;)[&#x27;상호명&#x27;].count()
+print(result)
+
+# ④ 막대그래프 시각화
+result.plot(kind=&#x27;bar&#x27;, color=&#x27;teal&#x27;)
+plt.title(&#x27;경산시 업종별 가게 수&#x27;)
+plt.xlabel(&#x27;업종&#x27;)
+plt.ylabel(&#x27;가게 수&#x27;)
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()</pre>
+</div>
+<div class='ans-note'>시군구명의 정확한 이름은 df[&#x27;시군구명&#x27;].unique()로 확인하세요!</div>
+</div>
+</div><div class="practice-box-card">
+<div class="pb-title">🛠️ 실습 12 — 자치구별 미세먼지 비교하기</div>
+<pre class="practice-steps">서울시 미세먼지 데이터를 pandas로 분석해 자치구별 대기질을 비교하기
+다운로드한 미세먼지 데이터(dust.csv)를 활용해 다음을 분석해 보세요.
+① pd.read_csv()로 파일 불러오고 df.info()로 구조 확인하기
+② 조건 필터링으로 미세먼지(PM-10) 농도가 80을 초과한 행만 추출하기
+③ groupby()로 자치구별 평균 미세먼지 농도 구하기
+④ 자치구별 평균 농도를 막대그래프로 시각화하기
+⑤ 가장 미세먼지가 심한 자치구와 가장 깨끗한 자치구를 비교하고, 그 까닭을 추측해 작성하기</pre>
+<button class="ans-toggle" onclick="toggleAns('pracp12')" id="btn_pracp12">
+💡 정답 코드 보기 ▼
+</button>
+<div class="ans-panel" id="ans_pracp12" style="display:none">
+<div class="code-wrap" id="cb791960272">
+<button class="code-copy-btn" onclick="copyCodeBlock(this)">복사</button>
+<button class="code-send-btn" onclick="sendCode(this)">→ 패드</button>
+<pre class="code">import pandas as pd
+import matplotlib.pyplot as plt
+plt.rc(&#x27;font&#x27;, family=&#x27;Malgun Gothic&#x27;)
+
+# ① 파일 불러오기 &amp; 구조 확인
+df = pd.read_csv(&#x27;dust.csv&#x27;, encoding=&#x27;utf-8-sig&#x27;)
+print(df.info())
+print(df.head())
+
+# ② PM-10 농도가 80 초과인 행만 추출
+bad_air = df[df[&#x27;PM10&#x27;] &gt; 80]
+print(f&#x27;나쁨 이상 건수: {len(bad_air)}건&#x27;)
+
+# ③ 자치구별 평균 PM-10 농도
+result = df.groupby(&#x27;자치구&#x27;)[&#x27;PM10&#x27;].mean().sort_values(ascending=False)
+print(result)
+
+# ④ 막대그래프 시각화
+result.plot(kind=&#x27;bar&#x27;, color=&#x27;coral&#x27;)
+plt.title(&#x27;서울시 자치구별 평균 미세먼지(PM-10) 농도&#x27;)
+plt.xlabel(&#x27;자치구&#x27;)
+plt.ylabel(&#x27;평균 PM-10 (㎍/㎥)&#x27;)
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()</pre>
+</div>
+<div class='ans-note'>열 이름 &#x27;PM10&#x27;, &#x27;자치구&#x27;는 df.columns로 실제 이름을 확인 후 수정하세요!</div>
+</div>
+</div>
+<div class="done-w">
+<input type="checkbox" class="done-cb" id="done_u11" data-id="u11" onchange="toggleDone('u11',this.checked)">
+<label class="done-lbl" for="done_u11">학습 완료 ✓</label>
+</div>
+</div>
+</div>
+    </section>
+    </div><!-- end pane-t1 -->
+
+    <!-- TAB 2: 진로 부록 -->
+    <div class="tab-pane" id="pane-t2">
+    <div class="hero" style="margin-top:14px">
+      <div class="hero-tag">검증된 공공데이터 기반 · 로그인 없이 모두 다운로드 가능</div>
+      <h1>계열별 진로 연계 <span class="acc">탐구 주제표</span></h1>
+      <p class="hero-sub">4계열 × 5주제 = 20개 탐구 주제 — 탐구 동기 · 분석 방법 · 생기부 기록 포인트 · 정책 제언</p>
+      <div class="hero-chips">
+        <span class="hero-chip">📁 기온 (기상청)</span>
+        <span class="hero-chip">📁 인구 (행정안전부)</span>
+        <span class="hero-chip">📁 지하철 (티머니)</span>
+        <span class="hero-chip">📁 가게/상가 (소상공인)</span>
+        <span class="hero-chip">📁 미세먼지 (서울시)</span>
+      </div>
+    </div>
+    <section class="unit-sec" id="track1">
+      <div class="track-header"><div class="track-label" style="background:#00796B">계열 1</div><div class="track-title-box" style="background:#E0F2F1;color:#00796B">🏥 보건·의료·생명공학 계열 &nbsp;<span style="font-size:12px;font-weight:400;color:#555">(의학 / 약학 / 간호 / 생명과학 지망)</span></div></div>
+      <div id="track1-topics"></div>
+    </section>
+    <section class="unit-sec" id="track2">
+      <div class="track-header"><div class="track-label" style="background:#1565C0">계열 2</div><div class="track-title-box" style="background:#E3F2FD;color:#1565C0">🌿 환경·에너지·도시공학 계열 &nbsp;<span style="font-size:12px;font-weight:400;color:#555">(환경공학 / 도시계획 / 건축 / 에너지 지망)</span></div></div>
+      <div id="track2-topics"></div>
+    </section>
+    <section class="unit-sec" id="track3">
+      <div class="track-header"><div class="track-label" style="background:#E65100">계열 3</div><div class="track-title-box" style="background:#FFF3E0;color:#E65100">📈 경제·경영·소비자학·통계 계열 &nbsp;<span style="font-size:12px;font-weight:400;color:#555">(경제학 / 경영학 / 통계학 / 소비자학 지망)</span></div></div>
+      <div id="track3-topics"></div>
+    </section>
+    <section class="unit-sec" id="track4">
+      <div class="track-header"><div class="track-label" style="background:#7C3AED">계열 4</div><div class="track-title-box" style="background:#F5F3FF;color:#7C3AED">⚖️ 사회·행정·교육 계열 &nbsp;<span style="font-size:12px;font-weight:400;color:#555">(사회학 / 행정학 / 교육학 / 사회복지 지망)</span></div></div>
+      <div id="track4-topics"></div>
+    </section>
+    </div><!-- end pane-t2 -->
+  </main>
+</div>
+
+<button id="bktop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ── Topic data (20 topics, 4 tracks)
+const TOPICS = {
+  track1:[
+    {id:'tp1-1',color:'#00796B',num:'① 주제 1',title:"미세먼지 농도와 고령 인구 분포로 '건강 취약 자치구' 찾기",motivation:"미세먼지는 노인과 어린이 등 취약계층에게 특히 위험해요. 미세먼지가 심한 곳에 고령 인구까지 집중되어 있다면, 이중 위험 지역이 생겨납니다.",data:"📁 미세먼지 데이터 (서울 열린데이터광장 · 로그인 없이 CSV)\n📁 인구 데이터 (행정안전부 주민등록 인구통계 · 로그인 없이 CSV)",method:["① 미세먼지 데이터에서 groupby('자치구').mean()으로 자치구별 연평균 PM-10 농도 계산","② 인구 데이터에서 조건 필터링으로 65세 이상 인구만 추출, 자치구별 비율 계산","③ 두 결과를 자치구명 기준으로 비교해 고농도·고령 비율 높은 자치구 시각화","④ 막대그래프(plt.bar) 2개를 subplot으로 나란히 배치해 한눈에 비교"],record:"환경 요인(미세먼지)과 인구통계 데이터를 결합해 보건 취약 지역을 도출하는 공중보건학적 탐구를 수행함. 두 이종(異種) 데이터를 공통 키값(자치구명)으로 연결하는 데이터 결합 능력과 논리적 우선순위 설정 역량을 보임.",policy:"PM-10 연평균 농도 상위 5개 자치구 중 65세 이상 인구 비율이 20% 이상인 지역에 무료 공기청정기 보급 및 찾아가는 폐기능 검사 서비스를 우선 시행할 것을 제안합니다."},
+    {id:'tp1-2',color:'#00796B',num:'② 주제 2',title:"폭염 일수 변화와 고령 인구 비율로 '열사병 취약 지역' 예측",motivation:"기후변화로 폭염 일수가 해마다 증가하고 있어요. 같은 지역이라도 65세 이상 인구가 많을수록 온열질환 사망 위험이 높아집니다.",data:"📁 기온 데이터 (기상청 기상자료개방포털 · 로그인 없이 CSV)\n📁 인구 데이터 (행정안전부 주민등록 인구통계 · 로그인 없이 CSV)",method:["① 기온 데이터에서 df[df['최고기온'] >= 33] 조건 필터링으로 폭염 일수 연도별 집계","② plt.plot()으로 폭염 일수 연도별 추이 꺾은선그래프 시각화","③ 인구 데이터에서 지역별 65세 이상 인구 비율 계산 후 막대그래프","④ 폭염 심화 추세와 고령 인구 비율이 모두 높은 지역을 교차 분석해 위험 순위 도출"],record:"기상 데이터에서 직접 폭염 기준(33도 이상)을 적용해 위험 일수를 계산하고, 인구 구조 데이터와 결합하는 예방의학적 접근을 수행함. 단순 데이터 나열이 아닌 「조건 정의 → 필터링 → 교차 분석」 3단계 탐구 구조를 갖춤.",policy:"폭염 일수 상위 지역이자 65세 이상 비율이 높은 지역에 무더위 쉼터(경로당·복지관) 추가 지정 및 냉방비 지원 우선 대상 선정 기준으로 활용할 것을 제안합니다."},
+    {id:'tp1-3',color:'#00796B',num:'③ 주제 3',title:"계절별 초미세먼지(PM-2.5) 패턴 분석 → 마스크 착용 권고 최적 시기 도출",motivation:"'겨울에 미세먼지가 심하다'는 말은 정말 맞을까요? 데이터로 직접 계절별 패턴을 분석해 과학적 근거가 있는지 검증해봅니다.",data:"📁 미세먼지 데이터 (서울 열린데이터광장 · 로그인 없이 CSV)",method:["① 날짜 컬럼에서 월(month) 정보를 추출해 새 열로 추가","② groupby('월').mean()으로 월별 평균 PM-2.5 농도 집계","③ plt.bar()로 월별 평균 농도 막대그래프 시각화","④ 봄(3~5월)/여름(6~8월)/가을(9~11월)/겨울(12~2월)로 계절 그룹핑 후 재집계"],record:"날짜 데이터에서 파생 변수(월, 계절)를 직접 생성하고, 시계열 패턴을 계절 단위로 요약하는 탐구를 수행함. 통념인 「겨울이 가장 심하다」를 데이터로 검증하거나 반증하는 비판적 탐구 자세가 돋보임.",policy:"PM-2.5 농도가 가장 높은 계절에 학교 및 지자체 차원의 선제적 마스크 배부, 야외 체육 수업 조정 기준 마련 등 예방 중심의 보건 정책을 제안합니다."},
+    {id:'tp1-4',color:'#00796B',num:'④ 주제 4',title:"연령별 인구 피라미드 분석 → 지역별 의료 수요 예측",motivation:"같은 시·군·구라도 유소년이 많은 지역과 고령자가 많은 지역은 필요한 의료 서비스가 전혀 달라요. 인구 구조를 분석해 미래 의료 수요를 예측해 봅니다.",data:"📁 인구 데이터 (행정안전부 주민등록 인구통계 · 로그인 없이 CSV)",method:["① 0~14세(유소년), 15~64세(생산연령), 65세 이상(고령) 세 그룹으로 조건 필터링","② 지역별 각 그룹 비율을 계산해 새 열 생성 (파생 변수 만들기)","③ plt.barh()로 가로 막대 인구 피라미드 형태 시각화","④ 고령화 지수(65세 이상 / 0~14세 × 100)를 직접 계산해 지역별 순위화"],record:"원본 데이터의 연령별 컬럼을 재분류해 인구통계학적 지표(고령화 지수)를 직접 설계·계산하는 창의적 데이터 가공 능력을 발휘함. 보건의료학의 수요 예측 개념을 데이터 분석으로 구현한 점이 인상적.",policy:"고령화 지수가 200 이상인 지역(고령자가 유소년의 2배 이상)에 노인 전문 의원 및 방문 간호 서비스를 집중 배치하고, 소아청소년과가 부족한 유소년 밀집 지역에 이동 진료 차량 운영을 제안합니다."},
+    {id:'tp1-5',color:'#00796B',num:'⑤ 주제 5',title:"기온·미세먼지 동시 악화일 분석 → '이중 위험일' 경보 기준 제안",motivation:"폭염이면서 동시에 미세먼지까지 나쁜 날, 야외 활동은 얼마나 위험할까요? 두 기상·환경 악화가 겹치는 날을 '이중 위험일'로 정의하고 빈도를 분석해봅니다.",data:"📁 기온 데이터 (기상청 기상자료개방포털 · 로그인 없이 CSV)\n📁 미세먼지 데이터 (서울 열린데이터광장 · 로그인 없이 CSV)",method:["① 기온 데이터에서 최고기온 33도 이상인 날 필터링","② 미세먼지 데이터에서 PM-10 > 80(나쁨 기준)인 날 필터링","③ 두 결과를 날짜 기준으로 교집합(공통 날짜) 추출 → '이중 위험일' 목록 생성","④ 월별·연도별 이중 위험일 빈도를 groupby로 집계, 막대그래프 시각화"],record:"두 종류의 환경 데이터를 날짜라는 공통 키로 결합하고, 복합 조건(기온 AND 미세먼지)을 만족하는 날을 자체 기준으로 정의해 추출하는 탐구를 수행함. 단일 지표 분석을 넘어 복합 지표를 설계하는 고차원적 사고가 돋보임.",policy:"이중 위험일이 연간 5일 이상 발생하는 계절에는 학교 야외 수업 금지 및 에어컨 냉방 의무화, 취약계층 대상 자동 안부 전화 서비스 가동 기준으로 본 지표 활용을 제안합니다."},
+  ],
+  track2:[
+    {id:'tp2-1',color:'#1565C0',num:'① 주제 1',title:"연도별 평균기온 상승 트렌드 분석 → 기후변화 장기 패턴 증명",motivation:"'지구가 더워지고 있다'는 말이 우리 지역 데이터로도 증명될까요? 직접 데이터를 분석해 기후변화가 실제로 일어나고 있는지 확인해봅니다.",data:"📁 기온 데이터 (기상청 기상자료개방포털 · 로그인 없이 CSV)",method:["① 날짜 컬럼에서 연도(year) 파생 변수 추출","② groupby('연도').mean()으로 연도별 평균기온 집계","③ plt.plot()으로 꺾은선그래프 시각화, 상승 추세선 추가","④ 최근 10년 평균기온과 과거 10년 평균기온을 비교해 변화량 계산"],record:"30년 이상의 기온 시계열 데이터를 연도별로 재집계해 장기 트렌드를 도출함. 기후변화라는 거시적 환경 문제를 지역 단위 공공데이터로 검증하는 과학적 접근 방법과 증거 기반 논증 능력이 돋보임.",policy:"연평균 기온 상승률이 0.3도C/10년을 초과하는 지역을 기후변화 가속 구역으로 지정하고, 도시 녹지 비율 확대 및 도시열섬 완화 특별 예산을 우선 배정할 것을 제안합니다."},
+    {id:'tp2-2',color:'#1565C0',num:'② 주제 2',title:"자치구별 미세먼지 농도와 카페 밀도 상관관계 → 실내 공간 수요 분석",motivation:"미세먼지가 심한 날 사람들이 카페 같은 실내 공간으로 몰릴 것이라는 가설을 데이터로 검증해봅니다.",data:"📁 미세먼지 데이터 (서울 열린데이터광장 · 로그인 없이 CSV)\n📁 가게/상가 데이터 (소상공인시장진흥공단 · 로그인 없이 CSV)",method:["① 상가 데이터에서 커피전문점/카페 업종 조건 필터링","② groupby('자치구').count()로 자치구별 카페 개수 집계","③ 미세먼지 데이터에서 groupby('자치구').mean()으로 연평균 PM-10 계산","④ 두 데이터를 자치구명 기준으로 비교해 plt.scatter()로 산점도 시각화"],record:"서로 다른 성격의 두 공공데이터(환경 지표, 상업 데이터)를 행정구역이라는 공통 단위로 연결해 도시환경과 상업 공간 수요의 관계를 탐구함. 가설을 설정하고 산점도로 검증하는 과학적 탐구 절차를 완결하게 수행함.",policy:"미세먼지 농도가 높은 자치구에 공공 실내 쉼터(국공립 도서관, 주민센터 개방 공간)를 확충하고, 미세먼지 나쁨 일수 기준 무료 입장 서비스 도입을 제안합니다."},
+    {id:'tp2-3',color:'#1565C0',num:'③ 주제 3',title:"기온 상승과 특정 업종(빙수·아이스크림) 증가 트렌드 연계 분석",motivation:"더워질수록 빙수 가게가 많아질까요? 기후변화가 상업 지형 변화까지 이어지는지 두 데이터를 연결해 탐구해봅니다.",data:"📁 기온 데이터 (기상청 기상자료개방포털 · 로그인 없이 CSV)\n📁 가게/상가 데이터 (소상공인시장진흥공단 · 로그인 없이 CSV)",method:["① 가게 데이터에서 빙수·아이스크림 관련 업종 조건 필터링 후 연도별 개수 집계","② 기온 데이터에서 여름철(6~8월) 평균 최고기온 연도별 추이 집계","③ 두 데이터를 연도 기준으로 비교해 꺾은선그래프 2개를 같은 그림에 시각화","④ 기온이 특히 높았던 해와 해당 업종 증가폭이 큰 해를 비교 분석"],record:"기후 데이터와 상업 데이터를 연도라는 공통 축으로 연결해 기후 변화가 도시 상업 생태계에 미치는 영향을 탐구함. 환경 변화와 경제 현상의 인과관계를 데이터 기반으로 추론하는 융합적 사고 능력을 발휘함.",policy:"여름철 평균 최고기온이 상승하는 추세에 맞춰 냉방 관련 공공 인프라 확충 예산을 기온 상승률과 연동해 자동 증액하는 기후 적응형 예산 편성 기준 마련을 제안합니다."},
+    {id:'tp2-4',color:'#1565C0',num:'④ 주제 4',title:"'야외 활동 최적의 날' 복합 지표 만들기 (기온 + 미세먼지)",motivation:"운동하기 좋은 날이란 어떤 날일까요? 기온이 적당하고(15~25도) 미세먼지도 낮은(PM-10 30 미만) 날을 '최적의 날'로 정의하고 분석해봅니다.",data:"📁 기온 데이터 (기상청 기상자료개방포털 · 로그인 없이 CSV)\n📁 미세먼지 데이터 (서울 열린데이터광장 · 로그인 없이 CSV)",method:["① 기온 데이터에서 15도 이상 25도 이하인 날 필터링","② 미세먼지 데이터에서 PM-10 30 미만(좋음)인 날 필터링","③ 두 조건을 동시에 만족하는 날짜를 교집합으로 추출 → '최적의 날' 정의","④ 월별 최적의 날 빈도를 groupby로 집계, 막대그래프로 시각화"],record:"두 가지 환경 지표에 복합 조건을 직접 설정하고 이를 만족하는 날을 추출하는 자체 평가 지표를 설계함. 단순 데이터 조회를 넘어 최적 조건을 정의하고 수치화하는 환경 과학적 사고와 창의적 문제 설정 역량이 인상적임.",policy:"야외 활동 최적의 날이 가장 많은 월에 학교 체육 행사·소풍 등 야외 프로그램을 집중 배치하고, 지자체 공원 관리 인력과 시설 점검을 해당 시기에 우선 투입하는 스마트 야외 활동 달력 도입을 제안합니다."},
+    {id:'tp2-5',color:'#1565C0',num:'⑤ 주제 5',title:"자치구별 미세먼지 농도 vs 인구밀도 → 대기오염 밀집 취약 구역 탐색",motivation:"인구가 밀집할수록 자동차·공장 등 오염 배출원도 많아지나요? 인구밀도와 미세먼지 농도가 비례하는지 데이터로 탐구해봅니다.",data:"📁 미세먼지 데이터 (서울 열린데이터광장 · 로그인 없이 CSV)\n📁 인구 데이터 (행정안전부 주민등록 인구통계 · 로그인 없이 CSV)",method:["① 인구 데이터에서 자치구별 총인구 집계 후 인구밀도 계산","② 미세먼지 데이터에서 자치구별 연평균 PM-10 집계","③ 두 결과를 자치구명으로 연결해 plt.scatter()로 산점도 시각화","④ 인구밀도 상위 + 미세먼지 상위 구간 자치구를 이중 취약 구역으로 강조"],record:"인구통계와 대기질 데이터를 공간 단위(자치구)로 결합해 도시환경 취약 지역을 시각적으로 도출하는 도시환경공학적 탐구를 수행함.",policy:"인구밀도와 미세먼지 농도가 모두 상위 20% 이내인 자치구를 대기오염 집중 관리 구역으로 지정하고, 도심 녹지 비율 확대, 차량 2부제 우선 시행, 공기정화 시설 설치 예산을 해당 구역에 집중 배정할 것을 제안합니다."},
+  ],
+  track3:[
+    {id:'tp3-1',color:'#E65100',num:'① 주제 1',title:"업종별 '상권 다양성 점수' 설계 → 지역별 상권 균형 지수 비교",motivation:"어떤 동네는 식당만 가득하고 다른 서비스가 없어요. 다양한 업종이 골고루 분포한 동네가 더 살기 좋다는 가설을 데이터로 검증하고, 새로운 지표를 직접 만들어봅니다.",data:"📁 가게/상가 데이터 (소상공인시장진흥공단 · 로그인 없이 CSV)",method:["① 지역 필터링 후 groupby('상권업종대분류명').count()로 업종 카테고리별 가게 수 집계","② 동별 업종 대분류 종류 수를 '상권 다양성 점수'로 정의","③ plt.bar()로 동별 다양성 점수 비교 막대그래프 시각화","④ 단순 가게 수 순위와 다양성 점수 순위를 비교해 차이 분석"],record:"기존 데이터에 없는 새로운 평가 지표(상권 다양성 점수)를 스스로 정의하고 계산하는 창의적 지표 설계 능력을 발휘함.",policy:"상권 다양성 점수가 낮은(특정 업종 편중) 지역에 비음식 업종 창업 시 임대료 지원 및 세제 혜택을 제공하고, 상권 다양성 점수를 지자체 상권 활성화 사업 우선순위 선정 기준으로 활용할 것을 제안합니다."},
+    {id:'tp3-2',color:'#E65100',num:'② 주제 2',title:"'인구 1,000명당 치킨집 수' 지표로 과잉·과소 공급 지역 찾기",motivation:"우리 동네에 치킨집이 많다는 느낌이 진짜인지, 단순 개수 비교와 인구 대비 비율 비교가 얼마나 다른 결론을 내는지 확인해봅니다.",data:"📁 가게/상가 데이터 (소상공인시장진흥공단 · 로그인 없이 CSV)\n📁 인구 데이터 (행정안전부 주민등록 인구통계 · 로그인 없이 CSV)",method:["① 상가 데이터에서 특정 업종(예: 치킨) 조건 필터링 후 지역별 개수 집계","② 인구 데이터에서 동일 지역 총인구 집계","③ '인구 1,000명당 가게 수 = 가게 수 / 인구 × 1000' 파생 변수 생성","④ 단순 개수 순위와 인구 대비 비율 순위를 나란히 비교해 차이 시각화"],record:"단순 가게 수 집계를 인구 규모로 나눠 정규화하는 파생 지표를 설계함. 개수가 많다는 것이 공급 과잉을 의미하지 않는다는 점을 데이터로 지적하고 올바른 비교 기준을 제시하는 비판적 통계 사고가 경제학적 분석 역량을 보여줌.",policy:"인구 1,000명당 치킨집 비율이 시 평균의 2배를 넘는 지역에는 신규 동일 업종 창업 전 상권 정보 의무 제공(포화도 경고) 시스템 도입을 제안합니다."},
+    {id:'tp3-3',color:'#E65100',num:'③ 주제 3',title:"지하철역 승차 인원 vs 주변 가게 밀도 → 역세권 상권 분석",motivation:"지하철 이용객이 많은 역 주변에 가게도 더 많이 몰릴까요? 대중교통 데이터와 상가 데이터를 연결해 역세권 상권 형성 원리를 탐구해봅니다.",data:"📁 지하철/대중교통 데이터 (티머니 교통카드 · 로그인 없이 CSV)\n📁 가게/상가 데이터 (소상공인시장진흥공단 · 로그인 없이 CSV)",method:["① 지하철 데이터에서 역별 총 승차 인원 집계(groupby('역명').sum())","② 상가 데이터에서 역 주변 동(행정동) 기준으로 가게 수 집계","③ 승차 인원 상위 역과 해당 역세권 가게 수를 비교해 막대그래프 시각화","④ 이용객 대비 가게 수가 적은 상권 저개발 역세권 찾기"],record:"교통 이용 데이터와 상업 분포 데이터를 공간 단위(역명·행정동)로 연결해 역세권 상업 집적 현상을 분석함. 경제지리학의 입지 이론을 실제 데이터로 검증하는 융합적 탐구 방식이 인상적임.",policy:"일일 승차 인원 3만 명 이상임에도 반경 500m 내 가게 수가 50개 미만인 역세권을 상권 개발 우선 지역으로 지정하고, 청년 창업 임대 지원 및 상가 개발 인센티브 제공을 제안합니다."},
+    {id:'tp3-4',color:'#E65100',num:'④ 주제 4',title:"업종 쏠림 현상 분석 → 창업 위험 업종·지역 경고 지도",motivation:"자영업 폐업률이 높다는 뉴스를 자주 보는데, 어떤 업종이 특히 과밀한지 데이터로 확인해봐요.",data:"📁 가게/상가 데이터 (소상공인시장진흥공단 · 로그인 없이 CSV)",method:["① 지역 필터링 후 groupby('상권업종소분류명').count()로 소분류 업종별 개수 집계","② 전체 가게 수 대비 각 업종 비율(%) 계산 → 상위 10개 업종 추출","③ plt.pie() 또는 plt.barh()로 업종 쏠림 현황 시각화","④ 비율이 15% 이상인 업종을 과밀 업종으로 정의하고 강조 표시"],record:"소분류 업종 단위의 세밀한 집계를 통해 특정 업종 쏠림 현상을 수치로 포착함. 전체 대비 비율이라는 상대적 지표를 활용해 창업 위험도를 시각화하는 경영분석적 접근이 돋보임.",policy:"업종 비율이 15% 이상인 과밀 업종에 대해 소상공인진흥공단 창업 상담 시 과밀 경고 알림을 필수 제공하고, 비과밀 업종 창업 전환 시 인센티브를 부여하는 업종 다양화 지원 정책을 제안합니다."},
+    {id:'tp3-5',color:'#E65100',num:'⑤ 주제 5',title:"대중교통 이용량과 지역 인구 변화 → 신도시·구도심 이동 패턴 차이 분석",motivation:"인구가 늘어나는 지역과 줄어드는 지역에서 대중교통 이용 패턴이 어떻게 다를까요?",data:"📁 지하철/대중교통 데이터 (티머니 교통카드 · 로그인 없이 CSV)\n📁 인구 데이터 (행정안전부 주민등록 인구통계 · 로그인 없이 CSV)",method:["① 인구 데이터에서 연도별 지역별 인구 변화량 계산(전년 대비 증감)","② 지하철 데이터에서 역별 연도별 총 승차 인원 집계","③ 인구 증가 지역 vs 감소 지역의 대중교통 이용량 변화를 groupby로 비교","④ 꺾은선그래프 2개(인구 변화, 교통 이용량)를 같은 그래프에 시각화"],record:"인구 이동 데이터와 교통 수요 데이터를 연도-지역 기준으로 연결해 지역 발전 불균형을 경제학적 관점에서 분석함.",policy:"인구는 증가하지만 대중교통 공급이 그에 못 미치는 신도시 지역에 지하철 노선 연장 또는 버스 증편을 우선 배정하고, 인구 감소 지역에는 수요응답형 버스(DRT) 전환으로 공공 교통 비용을 효율화할 것을 제안합니다."},
+  ],
+  track4:[
+    {id:'tp4-1',color:'#7C3AED',num:'① 주제 1',title:"학령인구(6~17세) 감소 추이 분석 → 지역별 학교 통폐합 위험 예측",motivation:"학생 수가 줄어들면서 학교가 통폐합되는 문제가 현실화되고 있어요. 어떤 지역이 가장 빨리, 가장 크게 학령인구가 줄어들고 있는지 데이터로 확인해봅니다.",data:"📁 인구 데이터 (행정안전부 주민등록 인구통계 · 로그인 없이 CSV)",method:["① df[df['연령'].between(6, 17)] 조건 필터링으로 학령인구만 추출","② 지역별·연도별 학령인구 합계를 groupby로 집계","③ 각 지역의 연도별 변화량(전년 대비 감소율) 계산","④ 감소율이 가장 높은 지역 top5를 막대그래프와 꺾은선그래프로 시각화"],record:"연령 조건 필터링으로 특정 집단(학령인구)을 추출하고 시계열 변화를 분석하는 교육행정학적 탐구를 수행함. 단순 인구 감소가 아닌 학령인구 감소율이라는 특화 지표로 통폐합 위험 지역을 조기 발견하는 행정적 선제 대응 사고를 보임.",policy:"학령인구 감소율이 연 5% 이상인 지역의 소규모 학교를 미래형 복합 교육 공간으로 리모델링하고, 지역 주민 평생교육·AI 체험센터와 통합 운영하는 방안을 제안합니다."},
+    {id:'tp4-2',color:'#7C3AED',num:'② 주제 2',title:"1인 가구 밀집 지역 vs 편의점·배달 업소 분포 → 독거 생활 인프라 분석",motivation:"혼자 사는 사람이 많은 동네에는 편의점과 배달 음식점이 더 많을까요? 1인 가구 증가라는 사회 변화가 상업 공간 분포에 어떤 영향을 주는지 탐구해봅니다.",data:"📁 인구 데이터 (행정안전부 주민등록 인구통계 · 로그인 없이 CSV)\n📁 가게/상가 데이터 (소상공인시장진흥공단 · 로그인 없이 CSV)",method:["① 인구 데이터에서 1인 가구 수 또는 단독 가구 비율 지역별 집계","② 상가 데이터에서 편의점·배달 음식점 업종 필터링 후 지역별 집계","③ 두 데이터를 지역명 기준으로 연결해 산점도 또는 막대그래프 비교","④ 1인 가구 비율은 높지만 생활 편의 시설이 적은 인프라 취약 지역 찾기"],record:"인구 구조 변화(1인 가구 증가)와 상업 시설 분포를 연결해 도시 생활 편의 인프라의 불균형을 사회학적 관점에서 분석함. 복합 취약 조건을 직접 정의해 찾아내는 사회복지적 문제 발견 능력이 인상적임.",policy:"1인 가구 비율 30% 이상이나 편의점 밀도가 전체 평균의 50% 미만인 지역에 공공 편의 시설을 우선 설치하는 1인 가구 생활 인프라 지원 사업 확대를 제안합니다."},
+    {id:'tp4-3',color:'#7C3AED',num:'③ 주제 3',title:"고령 인구 비율과 대중교통 이용 패턴 → 교통 약자 노선 개선 제안",motivation:"65세 이상 어르신이 많이 사는 지역에 지하철역이나 버스 노선이 충분히 갖춰져 있을까요? 교통 약자의 이동권 보장 실태를 데이터로 점검해봅니다.",data:"📁 인구 데이터 (행정안전부 주민등록 인구통계 · 로그인 없이 CSV)\n📁 지하철/대중교통 데이터 (티머니 교통카드 · 로그인 없이 CSV)",method:["① 인구 데이터에서 65세 이상 비율이 높은 지역(상위 10개) 추출","② 지하철 데이터에서 해당 지역과 가까운 역의 승하차 인원 집계","③ 고령 인구 비율과 역 승하차 인원을 비교해 이동 수요 대비 공급 격차 분석","④ 막대그래프로 고령 인구 비율 상위 지역과 교통 공급량을 나란히 시각화"],record:"노인 인구 분포와 대중교통 공급 데이터를 결합해 교통 복지의 지역 격차를 사회행정학적 관점에서 진단함. 데이터로 근거를 마련하는 행정 분석 능력과 취약계층 이동권이라는 사회적 의제를 스스로 설정한 문제 발견 능력이 돋보임.",policy:"65세 이상 인구 비율 25% 이상이나 반경 1km 내 지하철역이 없는 지역에 저상버스 우선 배치 및 어르신 맞춤 공공 교통카드(무료 이용권) 지급 우선 대상 기준으로 삼을 것을 제안합니다."},
+    {id:'tp4-4',color:'#7C3AED',num:'④ 주제 4',title:"아동·청소년 인구 vs 학원·교육시설 분포 → 교육 격차 지역 시각화",motivation:"같은 도시 안에서도 어떤 동네는 학원이 넘쳐나고, 어떤 동네는 하나도 없어요. 이 교육 격차가 인구 분포와 어떤 관계인지 데이터로 탐구해봅니다.",data:"📁 인구 데이터 (행정안전부 주민등록 인구통계 · 로그인 없이 CSV)\n📁 가게/상가 데이터 (소상공인시장진흥공단 · 로그인 없이 CSV)",method:["① 상가 데이터에서 학원·교육 관련 업종 조건 필터링 후 지역별 집계","② 인구 데이터에서 6~17세 아동·청소년 인구 지역별 집계","③ '아동·청소년 1,000명당 학원 수' 파생 지표 계산","④ 지표가 가장 낮은 지역(교육 인프라 취약)과 가장 높은 지역을 비교 시각화"],record:"교육 시설 분포와 수요(학령인구)를 결합해 교육 인프라 격차를 수치화하는 교육행정학적 탐구를 수행함. 절대적 학원 수가 아닌 수요 대비 공급 비율로 지역 격차를 측정하는 방법론적 정확성이 인상적.",policy:"청소년 1,000명당 학원 수가 전체 평균의 50% 미만인 교육 취약 지역에 공공 학습 공간을 우선 설치하고, 방과 후 프로그램 바우처 지원을 확대하는 교육 격차 해소 정책을 제안합니다."},
+    {id:'tp4-5',color:'#7C3AED',num:'⑤ 주제 5',title:"요일별·시간대별 지하철 이용 패턴 → 학생 등하교 혼잡 시간대 분석",motivation:"매일 아침 지하철이 왜 이렇게 혼잡한지 데이터로 직접 확인해봐요. 학생 관점에서 등하교 시간대의 혼잡 패턴을 분석하고 실질적인 개선안을 제안합니다.",data:"📁 지하철/대중교통 데이터 (티머니 교통카드 · 로그인 없이 CSV)",method:["① 시간대 컬럼에서 오전 7~9시, 오후 4~6시 등하교 시간대 조건 필터링","② groupby('요일').sum(), groupby('시간대').sum()으로 이용량 집계","③ 요일별 막대그래프, 시간대별 꺾은선그래프로 혼잡 패턴 시각화","④ 혼잡도가 가장 높은 시간대·요일·노선을 조합해 혼잡 위험 구간 찾기"],record:"대중교통 이용 데이터를 시간대·요일 단위로 세분화해 학생 이동 패턴을 분석하는 사회행정학적 탐구를 수행함. 당사자(학생) 관점에서 문제를 정의하고 데이터로 근거를 마련하는 문제 발견 능력이 돋보임.",policy:"등교 혼잡 시간대(07:30~08:30) 주요 노선 배차 간격을 현재 대비 30% 단축하고, 학교별 등교 시각을 30분 단위로 분산하는 탄력 등교 시간제 도입을 제안합니다."},
+  ]
+};
+
+// ── Render topics
+function renderTopics(){
+  ['track1','track2','track3','track4'].forEach(tid=>{
+    const c=document.getElementById(tid+'-topics');
+    if(!c)return;
+    c.innerHTML=TOPICS[tid].map(t=>`
+<div class="topic-card" id="${t.id}">
+<div class="topic-hdr" style="background:${t.color}">
+<span class="topic-title">${t.num} &nbsp; ${t.title}</span>
+</div>
+<div class="topic-body">
+<div class="topic-row"><div class="topic-row-label">탐구 동기</div><div class="topic-row-val">${t.motivation}</div></div>
+<div class="topic-row"><div class="topic-row-label">활용 데이터</div><div class="topic-row-val" style="white-space:pre-line">${t.data}</div></div>
+<div class="topic-row"><div class="topic-row-label">분석 방법</div><div class="topic-row-val">${t.method.map(m=>`<span class="method-step">${m}</span>`).join('')}</div></div>
+<div class="topic-row"><div class="topic-row-label">생기부<br>기록 포인트</div><div class="topic-row-val" style="background:#F0FDF4;font-size:12px;color:#065F46">"${t.record}"</div></div>
+<div class="topic-row" style="border-bottom:none"><div class="topic-row-label">정책 제언</div><div class="topic-row-val" style="background:#EFF6FF;font-size:12px;color:#1E40AF">"${t.policy}"</div></div>
+</div></div>`).join('');
+  });
+}
+
+// ── pandas ref
+const PD_REF=[
+  {label:'파일 불러오기',code:`import pandas as pd\ndf = pd.read_csv('파일.csv', encoding='cp949')\nprint(df.head())`},
+  {label:'기본 확인',code:`df.shape       # (행수, 열수)\ndf.columns     # 열 이름\ndf.info()      # 타입·결측값\ndf.describe()  # 기초 통계`},
+  {label:'열 선택',code:`df['열이름']              # 열 1개\ndf[['열1','열2']]          # 열 여러 개`},
+  {label:'조건 필터링',code:`df[df['최고기온'] >= 33]    # 33도 이상\ndf[df['지역'] == '압량읍']  # 특정 지역\ndf[df['PM10'] > 80]         # PM10 나쁨`},
+  {label:'groupby 집계',code:`df.groupby('기준열')['집계열'].sum()    # 합계\ndf.groupby('기준열')['집계열'].mean()   # 평균\ndf.groupby('기준열')['집계열'].count()  # 개수`},
+  {label:'loc / iloc',code:`df.loc[0]        # 인덱스 0 행\ndf.loc[0:4]      # 0~4행 (끝 포함)\ndf.iloc[0:5]     # 위치 0~4행`},
+  {label:'파생 변수',code:`df['새열'] = df['열1'] / df['열2'] * 1000`},
+  {label:'정렬',code:`df.sort_values('열이름', ascending=False)`},
+];
+function renderPdRef(){
+  const c=document.getElementById('pd-ref-list');if(!c)return;
+  c.innerHTML=PD_REF.map(r=>`
+<div style="margin-bottom:9px">
+<div style="font-size:10px;color:#80CBC4;font-family:var(--mono);margin-bottom:2px"># ${r.label}</div>
+<div style="background:rgba(255,255,255,.05);border-radius:5px;padding:7px 10px;font-family:var(--mono);font-size:11.5px;color:#E6EDF3;white-space:pre;cursor:pointer;transition:.15s"
+  onclick="document.getElementById('code-ta').value=\`${r.code.replace(/`/g,'\\`')}\`;updateLn();switchEdTab('py')"
+  onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='rgba(255,255,255,.05)'">${r.code}</div>
+</div>`).join('');
+}
+
+// ── State
+const TOTAL=13;
+let edOpen=false,edW=440,fontLv=0,sbOpen=true,curTab='t1',curEdTab='py',nbCells=[];
+let adminMode=false,currentEditTarget=null;
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderTopics(); renderPdRef();
+  if(window.hljs)document.querySelectorAll('pre.code').forEach(el=>hljs.highlightElement(el));
+  else setTimeout(()=>document.querySelectorAll('pre.code').forEach(el=>window.hljs&&hljs.highlightElement(el)),1500);
+  loadProgress(); updateTocActive(); updateLn(); checkSk();
+  loadEdits();
+});
+
+// Admin
+function toggleAdmin(){
+  if(adminMode){
+    adminMode=false;document.body.classList.remove('admin-mode');
+    document.getElementById('admin-btn').classList.remove('on');
+    document.getElementById('admin-btn').textContent='🔐 편집';
+    document.getElementById('edit-bar').classList.remove('open');
+    // 인라인 편집 버튼 제거
+    document.querySelectorAll('.inline-edit-btn').forEach(b=>b.remove());
+  } else {
+    document.getElementById('admin-pw').value='';
+    document.getElementById('admin-err').style.display='none';
+    document.getElementById('admin-modal').classList.add('open');
+    setTimeout(()=>document.getElementById('admin-pw').focus(),100);
+  }
+}
+function checkAdmin(){
+  if(document.getElementById('admin-pw').value==='quviamaster'){
+    adminMode=true;document.body.classList.add('admin-mode');
+    document.getElementById('admin-btn').classList.add('on');
+    document.getElementById('admin-btn').textContent='✏️ 편집 중';
+    document.getElementById('edit-bar').classList.add('open');
+    document.getElementById('admin-modal').classList.remove('open');
+    // 편집 모드 진입 시 모든 편집 가능 요소에 버튼 자동 부착
+    attachEditButtons();
+  } else {
+    document.getElementById('admin-err').style.display='block';
+    document.getElementById('admin-pw').focus();document.getElementById('admin-pw').select();
+  }
+}
+
+function attachEditButtons(){
+  let idx=0;
+  // 1) 모든 코드 블록 (pre.code)
+  document.querySelectorAll('pre.code').forEach(el=>{
+    if(el.querySelector('.inline-edit-btn')||el.previousElementSibling?.classList.contains('inline-edit-btn')) return;
+    const uid='editcode_'+(idx++);
+    el.dataset.editId=uid;
+    const btn=document.createElement('button');
+    btn.className='inline-edit-btn';
+    btn.textContent='✏️ 코드 수정';
+    const isAns=!!el.closest('.ans-panel');
+    btn.title=isAns?'정답 코드 수정':'코드 수정';
+    btn.onclick=(e)=>{e.stopPropagation();openDirectEdit(el,'code',isAns?'정답 코드':'코드 블록');};
+    el.style.position='relative';
+    el.parentElement.style.position='relative';
+    el.parentElement.insertBefore(btn,el);
+  });
+  // 2) 퀴즈/실습 문제 텍스트 (qb-content, practice-steps)
+  document.querySelectorAll('.qb-content,.practice-steps,.concept-box pre,.tip-box pre,.warn-box pre,.highlight-box pre,.result-code,.ans-note').forEach(el=>{
+    if(el.querySelector('.inline-edit-btn')||el.previousElementSibling?.classList.contains('inline-edit-btn')) return;
+    const uid='editpre_'+(idx++);
+    el.dataset.editId=uid;
+    const btn=document.createElement('button');
+    btn.className='inline-edit-btn';
+    btn.textContent='✏️ 수정';
+    btn.onclick=(e)=>{e.stopPropagation();openDirectEdit(el,'pre','설명 텍스트');};
+    el.style.position='relative';
+    el.parentElement.style.position='relative';
+    el.parentElement.insertBefore(btn,el);
+  });
+}
+// ── 편집 시스템 (요소별 직접 편집)
+let editTargetEl = null;
+let editType = '';
+
+// 카드 헤더 편집 버튼용 (card-body 전체를 html 방식으로 열기)
+function openEditModal(tid, label) {
+  if (!adminMode) return;
+  const el = document.getElementById(tid);
+  if (!el) return;
+  openDirectEdit(el, 'html', label);
+}
+
+// 직접 편집 — 코드블록, pre 텍스트, HTML 요소 모두 처리
+function openDirectEdit(el, type, label) {
+  if (!adminMode) return;
+  editTargetEl = el;
+  editType = type;
+  currentEditTarget = null;
+
+  let val = '';
+  if (type === 'code' || type === 'pre') {
+    val = el.textContent;
+  } else {
+    val = el.innerHTML
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/p>/gi, '\n').replace(/<p[^>]*>/gi, '')
+      .replace(/<\/div>/gi, '\n').replace(/<div[^>]*>/gi, '')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&#x27;/g,"'").replace(/&quot;/g,'"')
+      .trim();
+  }
+
+  document.getElementById('edit-modal-title').textContent = '✏️ ' + label;
+  // 타입 배지 업데이트
+  const badge = document.getElementById('edit-type-badge');
+  const hint = document.getElementById('edit-hint');
+  if (badge) {
+    badge.textContent = type === 'code' ? '🐍 코드' : type === 'pre' ? '📝 텍스트' : '📄 설명';
+    badge.style.background = type === 'code' ? 'rgba(0,121,107,.3)' : 'rgba(99,102,241,.3)';
+    badge.style.color = type === 'code' ? '#80CBC4' : '#A5B4FC';
+  }
+  if (hint) {
+    hint.textContent = type === 'code'
+      ? '파이썬 코드를 직접 수정하세요. 저장하면 즉시 반영되고 구문 강조도 다시 적용돼요.'
+      : type === 'pre' ? '설명 텍스트를 수정하세요. 줄바꿈은 그대로 유지돼요.'
+      : '내용을 수정하세요. 빈 줄은 새 문단이 돼요.';
+  }
+
+  // textarea 폰트 설정
+  const ta = document.getElementById('edit-modal-ta');
+  ta.style.fontFamily = type === 'code' ? 'var(--mono)' : 'var(--font)';
+
+  ta.value = val;
+  document.getElementById('edit-modal').classList.add('open');
+  setTimeout(() => ta.focus(), 100);
+}
+
+// 초기화: 현재 요소의 저장 내용 삭제
+// ── JSONBin 클라우드 동기화 ──────────────────────────────────────
+const JSONBIN_BIN_ID_KEY = 'datasci-bin-id';
+const JSONBIN_KEY_KEY = 'datasci-api-key';
+
+function getApiKey() {
+  return localStorage.getItem(JSONBIN_KEY_KEY) || '';
+}
+function getCloudBinId() {
+  return localStorage.getItem(JSONBIN_BIN_ID_KEY) || null;
+}
+
+function showApiSetup() {
+  const key = getApiKey();
+  const binId = getCloudBinId();
+  document.getElementById('api-key-input').value = key;
+  document.getElementById('api-bin-info').textContent =
+    binId ? `현재 Bin ID: ${binId}` : 'Bin ID 없음 — 첫 저장 시 자동 생성';
+  document.getElementById('api-err').style.display = 'none';
+  document.getElementById('api-setup-modal').classList.add('open');
+}
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key || !key.startsWith('$2a$')) {
+    document.getElementById('api-err').style.display = 'block';
+    document.getElementById('api-err').textContent = '❌ 올바른 API 키가 아니에요. $2a$로 시작하는 키를 붙여넣어 주세요.';
+    return;
+  }
+  localStorage.setItem(JSONBIN_KEY_KEY, key);
+  document.getElementById('api-setup-modal').classList.remove('open');
+  setSyncStatus('✅ API 키 저장됨 — 다음 저장부터 클라우드에 동기화됩니다', '#52D68A');
+}
+
+function setSyncStatus(msg, color) {
+  const el = document.getElementById('sync-status');
+  if (el) { el.textContent = msg; el.style.color = color || 'rgba(255,255,255,.4)'; }
+}
+
+// 클라우드에서 수정 내용 불러오기
+async function loadEdits() {
+  const apiKey = getApiKey();
+  const binId = getCloudBinId();
+
+  if (!apiKey || !binId) {
+    // API 키 또는 bin 없음 → 로컬 캐시만 적용
+    _applyEdits(JSON.parse(localStorage.getItem('datasci-edits-local') || '{}'));
+    if (adminMode) setSyncStatus('⚠️ API 키 미설정 — ⚙️ 버튼으로 설정하세요', '#FFD54F');
+    return;
+  }
+
+  try {
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`, {
+      headers: { 'X-Master-Key': apiKey }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const edits = json.record || {};
+    localStorage.setItem('datasci-edits-local', JSON.stringify(edits));
+    _applyEdits(edits);
+    if (adminMode) setSyncStatus('✅ 클라우드 동기화 완료', '#52D68A');
+  } catch (e) {
+    console.warn('JSONBin 연결 실패, 로컬 캐시 사용:', e);
+    _applyEdits(JSON.parse(localStorage.getItem('datasci-edits-local') || '{}'));
+    if (adminMode) setSyncStatus('⚠️ 클라우드 연결 실패 (로컬 캐시 사용 중)', '#FFD54F');
+  }
+}
+
+// 클라우드에 저장
+async function _saveToCloud(edits) {
+  const apiKey = getApiKey();
+  if (!apiKey) {
+    localStorage.setItem('datasci-edits-local', JSON.stringify(edits));
+    setSyncStatus('⚠️ API 키 미설정 — 로컬에만 저장됨', '#FFD54F');
+    return;
+  }
+  const binId = getCloudBinId();
+  const headers = { 'Content-Type': 'application/json', 'X-Master-Key': apiKey };
+  try {
+    if (!binId) {
+      const res = await fetch('https://api.jsonbin.io/v3/b', {
+        method: 'POST',
+        headers: { ...headers, 'X-Bin-Name': 'datasci-edits', 'X-Bin-Private': 'false' },
+        body: JSON.stringify(edits)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      localStorage.setItem(JSONBIN_BIN_ID_KEY, json.metadata.id);
+    } else {
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${binId}`, {
+        method: 'PUT', headers, body: JSON.stringify(edits)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    }
+    localStorage.setItem('datasci-edits-local', JSON.stringify(edits));
+    setSyncStatus('✅ 클라우드 저장 완료 — 모든 기기에 반영됨', '#52D68A');
+  } catch (e) {
+    console.error('JSONBin 저장 실패:', e);
+    localStorage.setItem('datasci-edits-local', JSON.stringify(edits));
+    setSyncStatus('❌ 클라우드 저장 실패 (로컬에만 저장됨)', '#FF8080');
+    alert('⚠️ 클라우드 저장 실패\n' + e.message + '\n\nAPI 키를 확인해주세요.');
+  }
+}
+
+// 화면에 수정 내용 적용
+function _applyEdits(edits) {
+  Object.entries(edits).forEach(([key, data]) => {
+    const { type, val } = typeof data === 'string' ? { type: 'html', val: data } : data;
+    const el = document.querySelector(`[data-edit-id="${key}"]`) || document.getElementById(key);
+    if (!el) return;
+    _applyToEl(el, type, val);
+  });
+}
+function _applyToEl(el, type, val) {
+  if (type === 'code') {
+    el.textContent = val;
+    if (window.hljs) { el.removeAttribute('data-highlighted'); hljs.highlightElement(el); }
+  } else if (type === 'pre') {
+    el.textContent = val;
+  } else {
+    el.innerHTML = val
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\n\n+/g,'</p><p class="body-p">').replace(/\n/g,'<br>');
+  }
+}
+
+// ── 저장 / 초기화 ──────────────────────────────────────────────
+
+function closeEditModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+  currentEditTarget = null;
+  editTargetEl = null;
+}
+
+async function saveEditModal() {
+  const val = document.getElementById('edit-modal-ta').value;
+  let el = editTargetEl;
+  if (!el && currentEditTarget) el = document.getElementById(currentEditTarget);
+  if (!el) return;
+
+  // key 생성
+  if (!el.dataset.editId && !el.id) el.dataset.editId = 'edit_' + Date.now();
+  const key = el.dataset.editId || el.id;
+
+  // 화면 즉시 반영
+  _applyToEl(el, editType, val);
+
+  // 클라우드 저장 (기존 edits 가져와서 병합)
+  const edits = JSON.parse(localStorage.getItem('datasci-edits-local') || '{}');
+  edits[key] = { type: editType, val };
+
+  // 저장 중 표시
+  const saveBtn = document.querySelector('.mbtn.ok');
+  if (saveBtn) { saveBtn.textContent = '저장 중...'; saveBtn.disabled = true; }
+
+  await _saveToCloud(edits);
+
+  if (saveBtn) { saveBtn.textContent = '💾 저장'; saveBtn.disabled = false; }
+  closeEditModal();
+}
+
+async function resetEdit() {
+  let el = editTargetEl;
+  if (!el && currentEditTarget) el = document.getElementById(currentEditTarget);
+  if (!el) return;
+  if (!confirm('이 요소의 수정 내용을 초기화할까요?\n원래 교재 내용으로 돌아갑니다.')) return;
+
+  const key = el.dataset.editId || el.id;
+  if (key) {
+    const edits = JSON.parse(localStorage.getItem('datasci-edits-local') || '{}');
+    delete edits[key];
+    await _saveToCloud(edits);
+  }
+  closeEditModal();
+  location.reload();
+}
+
+// Answer toggle
+function toggleAns(id){
+  const p=document.getElementById('ans_'+id);
+  const btn=document.getElementById('btn_'+id);
+  if(!p||!btn)return;
+  const open=p.style.display!=='none';
+  p.style.display=open?'none':'block';
+  btn.textContent=open?'💡 정답 보기 ▼':'💡 정답 닫기 ▲';
+  btn.classList.toggle('open',!open);
+  if(!open&&window.hljs)p.querySelectorAll('pre.code').forEach(e=>hljs.highlightElement(e));
+}
+
+// Tab switch
+function switchTab(t){
+  curTab=t;
+  ['t1','t2'].forEach(x=>{
+    document.getElementById('pane-'+x).classList.toggle('active',x===t);
+    document.getElementById('mt'+x[1]).classList.toggle('active',x===t);
+    ['sb-t1','sb-t2'].forEach(sb=>{
+      const el=document.getElementById(sb);if(!el)return;
+      const isMe=sb==='sb-'+t;
+      el.style.background=isMe?(t==='t1'?'#E0F2F1':'#F3E8FF'):'transparent';
+      el.style.color=isMe?(t==='t1'?'#00796B':'#7C3AED'):'var(--sub)';
+      el.style.borderBottom=isMe?`2px solid ${t==='t1'?'#00796B':'#7C3AED'}`:'none';
+      el.style.fontWeight=isMe?'600':'400';
+    });
+    document.getElementById('toc-'+x).style.display=x===t?'':'none';
+  });
+}
+function toggleSidebar(){sbOpen=!sbOpen;document.getElementById('sidebar').classList.toggle('collapsed',!sbOpen);}
+
+// Progress
+function loadProgress(){
+  const d=JSON.parse(localStorage.getItem('datasci-done')||'[]');
+  d.forEach(id=>{const cb=document.querySelector(`[data-id="${id}"]`);if(cb)cb.checked=true;});
+  updateProgress(d.length);
+  d.forEach(id=>{const l=document.querySelector(`.toc-p[href="#${id}"]`);if(l)l.classList.add('done');});
+}
+function toggleDone(id,checked){
+  let d=JSON.parse(localStorage.getItem('datasci-done')||'[]');
+  if(checked){if(!d.includes(id))d.push(id);}else d=d.filter(x=>x!==id);
+  localStorage.setItem('datasci-done',JSON.stringify(d));
+  updateProgress(d.length);
+  const l=document.querySelector(`.toc-p[href="#${id}"]`);if(l)l.classList.toggle('done',checked);
+}
+function updateProgress(n){
+  document.getElementById('prog-f').style.width=Math.round(n/TOTAL*100)+'%';
+  document.getElementById('prog-t').textContent=n+' / '+TOTAL+' 완료';
+}
+function updateTocActive(){
+  const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.toc-p').forEach(l=>l.classList.remove('active'));const lnk=document.querySelector(`.toc-p[href="#${e.target.id}"]`);if(lnk){lnk.classList.add('active');lnk.scrollIntoView({block:'nearest'});}}});},{threshold:0.1,rootMargin:'-56px 0px -65% 0px'});
+  document.querySelectorAll('.content-card,.topic-card').forEach(el=>obs.observe(el));
+}
+function doSearch(q){
+  const lower=q.toLowerCase().trim();
+  if(!lower){document.querySelectorAll('.content-card,.topic-card,.unit-sec').forEach(el=>el.style.display='');return;}
+  document.querySelectorAll('.content-card,.topic-card').forEach(pg=>{pg.style.display=pg.textContent.toLowerCase().includes(lower)?'':'none';});
+  document.querySelectorAll('.unit-sec').forEach(ms=>{ms.style.display=[...ms.querySelectorAll('.content-card,.topic-card')].some(p=>p.style.display!=='none')?'':'none';});
+}
+function changeFontSize(dir){
+  fontLv=Math.max(-3,Math.min(3,fontLv+dir));
+  const m=document.getElementById('main');
+  m.classList.remove('fs-xs','fs-sm','fs-sm2','fs-lg','fs-xl','fs-xxl');
+  const map={'-3':'fs-xs','-2':'fs-sm2','-1':'fs-sm','1':'fs-lg','2':'fs-xl','3':'fs-xxl'};
+  if(map[fontLv])m.classList.add(map[fontLv]);
+  document.getElementById('fnt-lv').textContent=(fontLv>0?'+':'')+fontLv;
+}
+
+// Editor
+function toggleEd(){edOpen=!edOpen;document.getElementById('ed-panel').classList.toggle('open',edOpen);document.getElementById('ed-btn').classList.toggle('active',edOpen);document.getElementById('main').style.paddingRight=edOpen?(edW+14)+'px':'';posRzh();if(edOpen)setTimeout(()=>document.getElementById('code-ta').focus(),300);}
+function posRzh(){const h=document.getElementById('ed-rzh');if(h)h.style.right=edW+'px';}
+function switchEdTab(t){curEdTab=t;['py','pd','nb'].forEach(x=>{document.getElementById('etab-'+x).classList.toggle('active',x===t);document.getElementById('epane-'+x).classList.toggle('active',x===t);});if(t==='nb'&&nbCells.length===0)addCell('# 첫 번째 셀\nprint("데이터 과학 실습!")');}
+
+function sendCode(btn){const pre=btn.closest('.code-wrap').querySelector('pre.code');if(!pre)return;document.getElementById('code-ta').value=pre.textContent;updateLn();if(!edOpen)toggleEd();switchEdTab('py');}
+function copyCodeBlock(btn){const pre=btn.closest('.code-wrap').querySelector('pre.code');if(!pre)return;navigator.clipboard.writeText(pre.textContent);btn.textContent='✓ 복사됨';setTimeout(()=>btn.textContent='복사',1500);}
+
+function runCode(){
+  const code=document.getElementById('code-ta').value;
+  const oa=document.getElementById('out-area'),st=document.getElementById('out-st');
+  if(!code.trim()){oa.style.color='#888';oa.textContent='코드를 입력하세요.';return;}
+  oa.style.color='#A8D8A8';oa.textContent='실행 중...';st.className='out-st';st.textContent='실행 중...';
+  function wsk(cb,n){if(n<=0){oa.style.color='#FF8080';oa.textContent='❌ Python 엔진 로드 실패.\n페이지를 새로고침(F5) 해주세요.';st.className='out-st err';st.textContent='오류';return;}if(window.Sk&&window.Sk.misceval){cb();return;}setTimeout(()=>wsk(cb,n-1),400);}
+  wsk(()=>{
+    let out='';
+    Sk.configure({output:t=>out+=t,__future__:Sk.python3,read:x=>{if(!Sk.builtinFiles?.files[x])throw'';return Sk.builtinFiles.files[x];}});
+    Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true))
+      .then(()=>{oa.style.color='#A8D8A8';oa.textContent=out||'(출력 없음)';st.className='out-st ok';st.textContent='✓ 완료';})
+      .catch(e=>{oa.style.color='#FF8080';oa.textContent='오류: '+e.toString();st.className='out-st err';st.textContent='✕ 오류';});
+  },20);
+}
+function copyCode(){navigator.clipboard.writeText(document.getElementById('code-ta').value);}
+function clearCode(){if(confirm('코드를 지울까요?')){document.getElementById('code-ta').value='';updateLn();}}
+function downloadCode(){const blob=new Blob([document.getElementById('code-ta').value],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='datasci_code.py';a.click();}
+function updateLn(){const ta=document.getElementById('code-ta'),ln=document.getElementById('ed-ln');if(!ta||!ln)return;ln.textContent=Array.from({length:ta.value.split('\n').length},(_,i)=>i+1).join('\n');}
+function syncLn(){const ta=document.getElementById('code-ta'),ln=document.getElementById('ed-ln');if(ln)ln.scrollTop=ta.scrollTop;}
+function handleKey(e){const ta=e.target;if(e.shiftKey&&e.key==='Enter'){e.preventDefault();runCode();return;}if(e.key==='Tab'){e.preventDefault();const s=ta.selectionStart;ta.value=ta.value.substring(0,s)+'    '+ta.value.substring(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+4;updateLn();return;}if(e.key==='Enter'){e.preventDefault();const s=ta.selectionStart;const ls=ta.value.lastIndexOf('\n',s-1)+1;const cur=ta.value.substring(ls,s);const ind=cur.match(/^(\s*)/)[1];const ex=cur.trimEnd().endsWith(':')?'    ':'';const ins='\n'+ind+ex;ta.value=ta.value.substring(0,s)+ins+ta.value.substring(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+ins.length;updateLn();}}
+
+const SNIPS={
+  plt_line:`import matplotlib.pyplot as plt\nplt.rc('font', family='Malgun Gothic')\n\nx = ['1월','2월','3월','4월','5월','6월']\ny = [3.2, 4.1, 8.5, 14.2, 18.9, 23.1]\n\nplt.plot(x, y, color='steelblue', marker='o')\nplt.title('월별 평균기온')\nplt.xlabel('월')\nplt.ylabel('기온 (°C)')\nplt.show()\n`,
+  plt_bar:`import matplotlib.pyplot as plt\nplt.rc('font', family='Malgun Gothic')\n\ncategories = ['유튜브', '인스타', '틱톡', '카카오톡']\nvalues = [15, 12, 8, 10]\n\nplt.bar(categories, values, color='teal')\nplt.title('우리 반 앱 사용 현황')\nplt.show()\n`,
+  plt_pie:`import matplotlib.pyplot as plt\nplt.rc('font', family='Malgun Gothic')\n\nlabels = ['국어', '영어', '수학', '과학']\nsizes = [30, 25, 35, 10]\n\nplt.pie(sizes, labels=labels, autopct='%1.1f%%', startangle=90)\nplt.title('과목별 비율')\nplt.show()\n`,
+  plt_hist:`import matplotlib.pyplot as plt\n\ndata = [70,75,80,85,90,95,80,75,70,85,90,95,100]\n\nplt.hist(data, bins=10, color='red', edgecolor='black')\nplt.title('점수 분포 히스토그램')\nplt.xlabel('점수')\nplt.ylabel('빈도')\nplt.show()\n`,
+  csv_read:`import csv\n\nf = open('파일.csv', encoding='cp949')\ndata = csv.reader(f)\nheader = next(data)  # 헤더 건너뛰기\nprint('열 이름:', header)\n\nfor row in data:\n    print(row)\n\nf.close()\n`,
+  pd_read:`import pandas as pd\n\ndf = pd.read_csv('파일.csv', encoding='cp949')\nprint(df.head())       # 처음 5행\nprint(df.shape)        # (행수, 열수)\nprint(df.columns.tolist())  # 열 이름\n`,
+  groupby:`import pandas as pd\n\ndf = pd.read_csv('파일.csv', encoding='cp949')\n\n# 기준열로 그룹 묶고 합계/평균 구하기\nresult = df.groupby('기준열')['집계열'].sum()\nprint(result)\n`,
+  filter:`import pandas as pd\n\ndf = pd.read_csv('파일.csv', encoding='cp949')\n\n# 조건 필터링 예시\nfiltered = df[df['최고기온'] >= 33]    # 33도 이상\nprint(filtered)\nprint('건수:', len(filtered))\n`,
+};
+function insertSnip(k){const ta=document.getElementById('code-ta');const s=ta.selectionStart;const b=ta.value.substring(0,s);const ins=(b&&!b.endsWith('\n')?'\n':'')+SNIPS[k];ta.value=b+ins+ta.value.substring(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=s+ins.length;updateLn();ta.focus();}
+
+function addCell(code=''){const id='nb-'+Date.now();nbCells.push(id);const c=document.getElementById('nb-cells');const div=document.createElement('div');div.id=id;div.style.cssText='background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:5px;margin-bottom:6px;overflow:hidden';div.innerHTML=`<div style="display:flex;align-items:center;padding:3px 7px;background:rgba(255,255,255,.03);gap:4px"><span style="font-size:10px;color:rgba(255,255,255,.25);font-family:var(--mono)">In[${nbCells.length}]:</span><button onclick="runNbCell('${id}')" style="background:rgba(82,214,138,.15);border:1px solid rgba(82,214,138,.3);color:#52D68A;font-size:9px;padding:2px 6px;border-radius:3px;cursor:pointer">▶</button><button onclick="document.getElementById('${id}').remove()" style="background:transparent;border:none;color:rgba(255,80,80,.5);cursor:pointer;font-size:12px;margin-left:auto">×</button></div><textarea style="width:100%;background:transparent;color:#E6EDF3;border:none;outline:none;resize:none;font-family:var(--mono);font-size:12px;padding:6px 10px;line-height:1.6;min-height:50px" spellcheck="false" onkeydown="if(event.shiftKey&&event.key==='Enter'){event.preventDefault();runNbCell('${id}')}">${code}</textarea><div style="display:none;padding:5px 10px;font-family:var(--mono);font-size:11px;color:#A8D8A8;border-top:1px solid rgba(255,255,255,.05);white-space:pre-wrap"></div>`;c.appendChild(div);div.querySelector('textarea').focus();}
+function runNbCell(id){const cell=document.getElementById(id);if(!cell)return;const code=cell.querySelector('textarea').value;const out=cell.querySelector('div:last-child');out.style.display='block';out.textContent='실행 중...';out.style.color='#888';function wsk(cb,n){if(n<=0){out.textContent='오류: 엔진 로드 실패';out.style.color='#FF8080';return;}if(window.Sk&&window.Sk.misceval){cb();return;}setTimeout(()=>wsk(cb,n-1),400);}wsk(()=>{let o='';Sk.configure({output:t=>o+=t,__future__:Sk.python3,read:x=>{if(!Sk.builtinFiles?.files[x])throw'';return Sk.builtinFiles.files[x];}});Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,code,true)).then(()=>{out.textContent=o||'(출력 없음)';out.style.color='#A8D8A8';}).catch(e=>{out.textContent='오류: '+e.toString();out.style.color='#FF8080';});},20);}
+
+(function(){let r=false,sx=0,sw=0;document.addEventListener('mousedown',e=>{if(e.target===document.getElementById('ed-rzh')){r=true;sx=e.clientX;sw=edW;document.body.style.cursor='ew-resize';document.body.style.userSelect='none';}});document.addEventListener('mousemove',e=>{if(!r)return;edW=Math.max(300,Math.min(750,sw+(sx-e.clientX)));document.getElementById('ed-panel').style.width=edW+'px';posRzh();if(edOpen)document.getElementById('main').style.paddingRight=(edW+14)+'px';});document.addEventListener('mouseup',()=>{r=false;document.body.style.cursor='';document.body.style.userSelect='';});})();
+
+function checkSk(){const st=document.getElementById('out-st');if(!st)return;if(window.Sk&&window.Sk.misceval){st.textContent='Python 준비 ✓';st.className='out-st ok';setTimeout(()=>{st.textContent='준비';st.className='out-st';},2000);}else setTimeout(checkSk,500);}
+
+window.addEventListener('scroll',()=>document.getElementById('bktop').classList.toggle('vis',scrollY>400));
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();document.getElementById('srch').focus();}
+  if(e.key==='Escape'){document.getElementById('srch').value='';doSearch('');document.getElementById('admin-modal').classList.remove('open');document.getElementById('edit-modal').classList.remove('open');}
+  if(e.key==='Enter'&&document.getElementById('admin-modal').classList.contains('open'))checkAdmin();
+});
+
+</script>
+</body>
+</html>
